@@ -1,8 +1,12 @@
 name: release
 on:
   release: { types: [published] }
-  workflow_dispatch: # تجربة البناء والتوقيع بدون نشر
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'إصدار منشور تُرفع له الملفات، مثل v1.1.0. اتركه فاضياً للتجربة بدون رفع', required: false }
 permissions: { contents: write }
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   desktop:
     strategy:
@@ -16,6 +20,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with: { ref: '${{ inputs.tag || github.ref }}' }
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm run build && npm test
@@ -26,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with: { ref: '${{ inputs.tag || github.ref }}' }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Build signed APK
@@ -34,24 +40,25 @@ jobs:
           KEYSTORE_B64: ${{ secrets.HAMISH_KEYSTORE_B64 }}
           HAMISH_KEYSTORE_PASSWORD: ${{ secrets.HAMISH_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_B64" ] || [ -z "$HAMISH_KEYSTORE_PASSWORD" ]; then echo "::error::أضف سرّي HAMISH_KEYSTORE_B64 و HAMISH_KEYSTORE_PASSWORD أولاً"; exit 1; fi
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$HAMISH_KEYSTORE_PASSWORD" ]; then echo "::warning::نسخة التلفزيون ما انبنت: أضف سرّي HAMISH_KEYSTORE_B64 و HAMISH_KEYSTORE_PASSWORD ثم أعد التشغيل"; exit 0; fi
           printf %s "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/k.p12"
           HAMISH_KEYSTORE_PASSWORD="$(printf %s "$HAMISH_KEYSTORE_PASSWORD" | tr -d '[:space:]')"; echo "::add-mask::$HAMISH_KEYSTORE_PASSWORD"
           export HAMISH_KEYSTORE_PASSWORD HAMISH_KEYSTORE="$RUNNER_TEMP/k.p12"
           ./gradlew --no-daemon assembleRelease
           bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat signing-fingerprint.txt)"
-          cp app/build/outputs/apk/release/app-release.apk "../Hamish-${GITHUB_REF_NAME#v}-AndroidTV.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../Hamish-${TAG#v}-AndroidTV.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: tv, path: 'Hamish-*.apk' }
+        with: { name: tv, path: 'Hamish-*.apk', if-no-files-found: ignore }
   publish:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.tag != ''
     needs: [desktop, tv]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with: { ref: '${{ inputs.tag || github.ref }}' }
       - uses: actions/download-artifact@v5
         with: { path: files, merge-multiple: true }
       - run: |
           cd files && find . -mindepth 2 -type f -exec mv {} . \; ; sha256sum Hamish-* > SHA256SUMS.txt; ls -la
-          gh release upload "$GITHUB_REF_NAME" Hamish-* SHA256SUMS.txt --clobber
+          gh release upload "$TAG" Hamish-* SHA256SUMS.txt --clobber
         env: { GH_TOKEN: '${{ github.token }}' }
