@@ -176,14 +176,14 @@ private fun Book(t: Track, all: List<Episode>, modifier: Modifier = Modifier, on
     val done = list.count { it.watched }
     val c = color(list.first { it.id == t.episodes.firstOrNull { id -> list.any { e -> e.id == id } } })
     Surface(
-        onClick = onClick, modifier = modifier.height(160.dp), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
+        onClick = onClick, modifier = modifier.height(176.dp), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
         colors = ClickableSurfaceDefaults.colors(containerColor = c, contentColor = Color.White, focusedContainerColor = c, focusedContentColor = Color.White),
         border = ClickableSurfaceDefaults.border(focusedBorder = Border(androidx.compose.foundation.BorderStroke(3.dp, Yellow))), scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.fillMaxWidth().background(Label, RoundedCornerShape(4.dp)).padding(10.dp)) {
                 Text(t.name, color = LabelInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp, maxLines = 2)
-                Text(t.hook, color = Color(0xFF505C84), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(t.hook, color = Color(0xFF505C84), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(if (done > 0) "شفت $done من ${list.size}" else "${list.size} حلقات", fontSize = 12.sp)
@@ -203,9 +203,11 @@ private fun TracksPage(tracks: List<Track>, all: List<Episode>, onTrack: (Track)
 
 @Composable
 private fun TrackPage(t: Track, all: List<Episode>, onOpen: (Episode) -> Unit) = Column(Modifier.padding(top = 32.dp)) {
-    Text(t.name, Modifier.padding(start = 28.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold)
-    Text(t.hook, Modifier.padding(start = 28.dp, bottom = 14.dp), color = Soft, fontSize = 15.sp)
-    Tiles(remember(all) { t.episodes.mapNotNull { id -> all.find { it.id == id } } }, onOpen)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(t.id) { runCatching { focus.requestFocus() } }
+    Text(t.name, Modifier.padding(start = 28.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
+    Text(t.hook, Modifier.padding(start = 28.dp, top = 4.dp, bottom = 14.dp), color = Soft, fontSize = 15.sp, lineHeight = 24.sp)
+    Box(Modifier.focusRequester(focus)) { Tiles(remember(all) { t.episodes.mapNotNull { id -> all.find { it.id == id } } }, onOpen) }
 }
 
 @Composable
