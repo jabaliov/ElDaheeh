@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import type { Episode, Settings, Status } from '../shared/types.ts';
+import type { Episode, Journey, Settings, Status } from '../shared/types.ts';
 import { api } from './api.ts';
 
-interface State { episodes: Episode[]; byId: Map<string, Episode>; settings: Settings | null; status: Status | null; toast: string; loaded: boolean }
-let state: State = { episodes: [], byId: new Map(), settings: null, status: null, toast: '', loaded: false };
+interface State { episodes: Episode[]; byId: Map<string, Episode>; settings: Settings | null; status: Status | null; journey: Journey | null; toast: string; loaded: boolean }
+let state: State = { episodes: [], byId: new Map(), settings: null, status: null, journey: null, toast: '', loaded: false };
 const subs = new Set<() => void>();
 const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
 export const useStore = () => useSyncExternalStore(f => (subs.add(f), () => subs.delete(f)), () => state);
@@ -18,16 +18,18 @@ export const attempt = async <T,>(p: Promise<T>): Promise<T | undefined> => { tr
 
 export const refresh = async () => put(await api<Episode[]>('GET', 'episodes'));
 export const refreshStatus = async () => set({ status: await api<Status>('GET', 'status') });
-export async function patch(id: string, p: Partial<Pick<Episode, 'favorite' | 'watched' | 'tags' | 'category' | 'position' | 'seconds'>>) {
+export const refreshJourney = async () => set({ journey: await api<Journey>('GET', 'journey') });
+type Patch = Partial<Pick<Episode, 'favorite' | 'watched' | 'tags' | 'category' | 'position' | 'seconds'>> & { spent?: number; finished?: boolean };
+export async function patch(id: string, { spent, finished, ...p }: Patch) {
   const e = state.byId.get(id);
   if (e) swap({ ...e, ...p, ...(p.watched !== undefined ? { position: 0, isNew: e.isNew && !p.watched } : {}) });
-  try { swap(await api<Episode>('PATCH', `episodes/${id}`, p)); } catch (err) { if (e) swap(e); toast((err as Error).message); }
+  try { swap(await api<Episode>('PATCH', `episodes/${id}`, { ...p, spent, finished })); if (spent || finished || p.watched !== undefined) void refreshJourney(); } catch (err) { if (e) swap(e); toast((err as Error).message); }
 }
-export async function saveSettings(p: Partial<Settings>) { const s = await attempt(api<Settings>('PATCH', 'settings', p)); if (s) set({ settings: s }); void refreshStatus(); }
+export async function saveSettings(p: Partial<Settings>) { if (state.settings) set({ settings: { ...state.settings, ...p } }); const s = await attempt(api<Settings>('PATCH', 'settings', p)); if (s) set({ settings: s }); void refreshStatus(); }
 
 export async function boot(onOpen: (id: string, at: number) => void) {
   set({ settings: await api<Settings>('GET', 'settings') });
-  await Promise.all([refresh(), refreshStatus()]);
+  await Promise.all([refresh(), refreshStatus(), refreshJourney()]);
   const es = new EventSource('/api/events');
   let lost = false;
   es.onopen = () => { if (lost) { lost = false; void refresh(); } };

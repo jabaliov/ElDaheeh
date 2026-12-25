@@ -217,6 +217,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
         return json(res, 200, status());
       }
       case 'POST sync': return json(res, 200, { added: await runSync(), error: store.kv('syncError') });
+      case 'GET journey': return json(res, 200, store.journey());
       case 'GET status': return json(res, 200, status());
       case 'GET settings': return json(res, 200, store.settings());
       case 'PATCH settings': {

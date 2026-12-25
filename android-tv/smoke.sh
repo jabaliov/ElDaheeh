@@ -10,8 +10,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -W -n $pkg/.MainActivity --ez text_covers true
 sleep 12; shot home
-key LEFT LEFT DOWN; shot browse
-key CENTER; sleep 2; shot details
+key DOWN; shot browse
+key CENTER; sleep 1; shot track
+adb shell input keyevent KEYCODE_BACK; sleep 1
+key DOWN DOWN CENTER; sleep 2; shot details
 key DOWN CENTER; sleep 1; shot favorite
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb logcat -d > smoke/logcat.txt

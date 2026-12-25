@@ -24,7 +24,7 @@ val CATEGORIES = listOf(
     Category("money", "اقتصاد وأعمال", 0xFF1F7A5C), Category("tech", "تقنية وهندسة", 0xFF24717F),
     Category("art", "فن وأدب وسينما", 0xFFA8416F), Category("nature", "أحياء وطبيعة", 0xFF4B7A2B),
     Category("society", "مجتمع وفلسفة ولغة", 0xFF8A6414), Category("sport", "رياضة", 0xFF2F6FB3),
-    Category("food", "أكل وحياة يومية", 0xFFB0641A), Category("crime", "جريمة وغموض", 0xFF4A4F63),
+    Category("food", "أكل وحياة يومية", 0xFFA85E16), Category("crime", "جريمة وغموض", 0xFF4A4F63),
     Category("misc", "منوعات", 0xFF5F6B66),
 )
 
@@ -32,6 +32,8 @@ data class Episode(
     val id: String, val title: String, val source: String, val seconds: Int, val published: String, val category: String,
     val favorite: Boolean = false, val watched: Boolean = false, val position: Double = 0.0, val lastWatched: Long = 0, val updated: Long = 0,
 )
+
+data class Track(val id: String, val name: String, val hook: String, val episodes: List<String>)
 
 private val FEEDS = listOf(
     Triple("kibreet", "PLRCzrSHS5u_HQuXr15gOMCIK-E-57A5vd", false),
@@ -43,6 +45,9 @@ private const val DAHEEH = "الدح\u0651?يح"
 class LibraryModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("hamish", Context.MODE_PRIVATE)
     var episodes by mutableStateOf<List<Episode>>(emptyList()); private set
+    val tracks: List<Track> = JSONArray(app.assets.open("tracks.json").bufferedReader().use { it.readText() }).let { a ->
+        (0 until a.length()).map { a.getJSONObject(it) }.map { t -> Track(t.getString("id"), t.getString("name"), t.getString("hook"), t.getJSONArray("episodes").let { l -> (0 until l.length()).map(l::getString) }) }
+    }
     var message by mutableStateOf("")
     var host by mutableStateOf(prefs.getString("host", "") ?: ""); private set
     var code by mutableStateOf(prefs.getString("code", "") ?: ""); private set

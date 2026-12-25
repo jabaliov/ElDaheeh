@@ -33,7 +33,24 @@ export interface Settings {
   tvSharing: boolean;
   theme: 'auto' | 'paper' | 'board';
   hideThumbnails: boolean;
+  /** دفتر الأسبوع وعلامات الإنجاز. المستخدم يقدر يقفلها كلها */
+  encourage: boolean;
+  /** حلقات في الأسبوع، و0 يعني بدون هدف */
+  weeklyGoal: number;
+  interests: string[];
+  onboarded: boolean;
+  dismissed: string[];
 }
+
+export interface Journey {
+  /** أيام هذا الأسبوع من الأحد إلى السبت */
+  week: { day: string; seconds: number; finished: number }[];
+  finishedThisWeek: number;
+  secondsThisWeek: number;
+  watched: number;
+  total: number;
+}
+export interface Track { id: string; name: string; hook: string; episodes: string[] }
 
 export interface Status {
   version: string;

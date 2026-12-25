@@ -2,56 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, normalizeArabic } from '../shared/categories.ts';
 import { SOURCES, type Episode, type Hit, type Note, type Settings } from '../shared/types.ts';
 import { api, clock, count, EPISODES } from './api.ts';
-import { cat, go, Grid, Row, Thumb, watchHref } from './cards.tsx';
+import { cat, go, Grid } from './cards.tsx';
+import { Empty } from './home.tsx';
 import { Icon } from './icons.tsx';
+import { Picker, Toggle } from './ui.tsx';
+import { GoalPicker } from './welcome.tsx';
 import { attempt, refresh, refreshStatus, saveSettings, toast, useStore } from './store.ts';
 
 const full = (l: Episode[]) => l.filter(e => e.kind === 'episode');
-
-export function Home() {
-  const { episodes, loaded } = useStore();
-  const all = useMemo(() => full(episodes), [episodes]);
-  const resume = all.filter(e => e.position > 30 && !e.watched).sort((a, b) => b.lastWatched - a.lastWatched);
-  const lead = resume[0] ?? all.find(e => !e.watched) ?? all[0];
-  if (!loaded) return null;
-  if (!lead) return <Empty title="المكتبة فاضية">اضغط «تحديث» في الإعدادات عشان نجيب الحلقات من يوتيوب.</Empty>;
-  return (
-    <>
-      <section className="lead">
-        <a className="lead-thumb" href={watchHref(lead)} tabIndex={-1} aria-hidden="true"><Thumb e={lead} big /></a>
-        <div className="lead-text">
-          <h1>{lead.title}</h1>
-          <p>{resume.length ? `وقفت عند الدقيقة ${clock(lead.position)} من ${clock(lead.seconds)}` : `${cat(lead.category).name}، من ${SOURCES[lead.source]}`}</p>
-          <div className="acts">
-            <a className="btn main" href={watchHref(lead)} data-nav data-autofocus><Icon n="play" fill />{resume.length ? 'كمّل الحلقة' : 'شغّل الحلقة'}</a>
-            <Pick list={all} />
-          </div>
-        </div>
-      </section>
-      <Row title="كمّل من حيث وقفت" list={resume.slice(1)} />
-      <Row title="آخر الحلقات" href="#/library" list={all.slice(0, 14)} />
-      {CATEGORIES.filter(c => c.id !== 'misc').map(c => {
-        const l = all.filter(e => e.category === c.id && !e.watched);
-        return <Row key={c.id} title={c.name} href={`#/library?cat=${c.id}`} list={l} />;
-      })}
-    </>
-  );
-}
-
-function Pick({ list }: { list: Episode[] }) {
-  const [open, setOpen] = useState(false);
-  const pick = (max: number) => {
-    const l = list.filter(e => !e.watched && e.seconds > 0 && e.seconds <= max * 60 && e.seconds > (max > 15 ? max * 30 : 0));
-    if (!l.length) return toast('ما بقي حلقات ما شفتها بهذه المدة.');
-    go(watchHref(l[Math.floor(Math.random() * l.length)]).slice(1));
-  };
-  return open ? (
-    <div className="pick" role="group" aria-label="كم عندك وقت؟">
-      <span>كم عندك وقت؟</span>
-      {[10, 20, 30, 60].map((m, i) => <button key={m} className="chip" autoFocus={!i} onClick={() => pick(m)}>{m} دقيقة</button>)}
-    </div>
-  ) : <button className="btn" onClick={() => setOpen(true)}><Icon n="dice" />اختر لي حلقة</button>;
-}
 
 const SORTS: Record<string, [string, (a: Episode, b: Episode) => number]> = {
   new: ['الأحدث', () => 0], old: ['الأقدم', (a, b) => a.published.localeCompare(b.published)],
@@ -81,16 +39,16 @@ export function Library({ params, favorites }: { params: URLSearchParams; favori
     <>
       <h1 className="page">{favorites ? 'المفضلة' : c ? cat(c)?.name : 'كل الحلقات'} <small>{count(list.length, EPISODES)}</small></h1>
       <div className="filters">
-        <div className="chips" role="group" aria-label="التصنيف">
+        <div className="chips scroll" role="group" aria-label="التصنيف">
           <button className={c ? 'chip' : 'chip on'} onClick={() => put('cat', '')}>الكل</button>
           {CATEGORIES.filter(x => sizes.get(x.id)).map(x => <button key={x.id} className={c === x.id ? 'chip on' : 'chip'} onClick={() => put('cat', c === x.id ? '' : x.id)}>{x.name} <i>{sizes.get(x.id)}</i></button>)}
         </div>
         <div className="selects">
-          <Sel label="المشاهدة" v={seen} on={v => put('seen', v)} o={[['', 'كل الحالات'], ['no', 'ما شفتها'], ['part', 'بدأتها وما كملت'], ['yes', 'شفتها']]} />
-          <Sel label="القناة" v={src} on={v => put('src', v)} o={[['', 'كل القنوات'], ...Object.entries(SOURCES) as [string, string][]]} />
-          <Sel label="النوع" v={kind} on={v => put('kind', v)} o={[['', favorites ? 'كل الأنواع' : 'حلقات كاملة'], ['short', 'مقاطع قصيرة']]} />
-          {tags.length > 0 && <Sel label="تصنيفاتي" v={tag} on={v => put('tag', v)} o={[['', 'كل تصنيفاتي'], ...tags.map(t => [t, t] as [string, string])]} />}
-          <Sel label="الترتيب" v={sort} on={v => put('sort', v === 'new' ? '' : v)} o={Object.entries(SORTS).map(([k, [n]]) => [k, n])} />
+          <Picker label="المشاهدة" value={seen} onChange={v => put('seen', v)} options={[['', 'كل الحالات'], ['no', 'ما شفتها'], ['part', 'بدأتها وما كملت'], ['yes', 'شفتها']]} />
+          <Picker label="القناة" value={src} onChange={v => put('src', v)} options={[['', 'كل القنوات'], ...Object.entries(SOURCES) as [string, string][]]} />
+          <Picker label="النوع" value={kind} onChange={v => put('kind', v)} options={[['', favorites ? 'كل الأنواع' : 'حلقات كاملة'], ['short', 'مقاطع قصيرة']]} />
+          {tags.length > 0 && <Picker label="تصنيفاتي" value={tag} onChange={v => put('tag', v)} options={[['', 'كل تصنيفاتي'], ...tags.map(t => [t, t] as [string, string])]} />}
+          <Picker label="الترتيب" value={sort} onChange={v => put('sort', v === 'new' ? '' : v)} options={Object.entries(SORTS).map(([k, [n]]) => [k, n])} />
         </div>
       </div>
       {q && <p className="hint">تبحث في العناوين عن «{q}». <a href={`#/speech?q=${encodeURIComponent(q)}`}>ابحث في كلام الحلقات</a></p>}
@@ -98,9 +56,6 @@ export function Library({ params, favorites }: { params: URLSearchParams; favori
     </>
   );
 }
-const Sel = ({ label, v, on, o }: { label: string; v: string; on: (v: string) => void; o: [string, string][] }) => (
-  <select aria-label={label} value={v} onChange={e => on(e.target.value)}>{o.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-);
 
 export function Mark({ text, q }: { text: string; q: string }) {
   const words = normalizeArabic(q).split(' ').filter(Boolean).map(w => (w.length > 4 ? w.replace(/^ال/, '') : w));
@@ -153,11 +108,10 @@ export function Notes() {
   );
 }
 
-export const Empty = ({ title, children }: { title: string; children: React.ReactNode }) => <div className="empty"><h2>{title}</h2><p>{children}</p></div>;
 
-const Toggle = ({ k, title, children }: { k: keyof Settings; title: string; children?: React.ReactNode }) => {
+const Flag = ({ k, title, children }: { k: 'notifications' | 'autostart' | 'tvSharing' | 'hideThumbnails' | 'encourage'; title: string; children?: React.ReactNode }) => {
   const { settings } = useStore();
-  return <label className="set"><span><b>{title}</b>{children && <small>{children}</small>}</span><input type="checkbox" role="switch" checked={!!settings?.[k]} onChange={e => saveSettings({ [k]: e.target.checked })} /></label>;
+  return <Toggle title={title} on={!!settings?.[k]} set={v => void saveSettings({ [k]: v })}>{children}</Toggle>;
 };
 
 export function SettingsView() {
@@ -171,39 +125,45 @@ export function SettingsView() {
   return (
     <div className="settings">
       <h1 className="page">الإعدادات</h1>
+      <h2>دفترك</h2>
+      <Flag k="encourage" title="دفتر الأسبوع">يحسب الحلقات اللي خلصتها ويعلّم عليها. إذا قفلته تختفي الأهداف والعلامات من كل الصفحات.</Flag>
+      {settings.encourage && <div className="set stack"><span className="set-text"><b>هدف الأسبوع</b></span><GoalPicker value={settings.weeklyGoal} onChange={n => saveSettings({ weeklyGoal: n })} /></div>}
+      <div className="set stack"><span className="set-text"><b>اهتماماتك</b><small>تطلع أول في الرئيسية وفي الترشيحات.</small></span>
+        <div className="likes">{CATEGORIES.filter(c => c.id !== 'misc').map(c => { const on = settings.interests.includes(c.id); return <button key={c.id} className={on ? 'chip on' : 'chip'} aria-pressed={on} onClick={() => saveSettings({ interests: on ? settings.interests.filter(x => x !== c.id) : [...settings.interests, c.id] })}>{c.name}</button>; })}</div></div>
+
       <h2>الحلقات والتنبيهات</h2>
-      <div className="set"><span><b>تحديث الحلقات</b><small>{status.syncError || (status.lastSync ? `آخر تحديث ${new Date(status.lastSync).toLocaleString('ar-u-nu-latn-ca-gregory', { dateStyle: 'medium', timeStyle: 'short' })}. يتحدّث كل نصف ساعة.` : 'ما تم التحديث بعد.')}</small></span>
+      <div className="set"><span className="set-text"><b>تحديث الحلقات</b><small>{status.syncError || (status.lastSync ? `آخر تحديث ${new Date(status.lastSync).toLocaleString('ar-u-nu-latn-ca-gregory', { dateStyle: 'medium', timeStyle: 'short' })}. يتحدّث كل نصف ساعة.` : 'ما تم التحديث بعد.')}</small></span>
         <button className="btn" disabled={!!busy} onClick={() => run('sync', async () => { const r = await api<{ added: number }>('POST', 'sync'); toast(r.added ? `أضفنا ${count(r.added, EPISODES)}.` : 'ما فيه حلقات جديدة.'); })}>{busy === 'sync' ? 'يحدّث' : 'تحديث'}</button></div>
-      <Toggle k="notifications" title="نبّهني بالحلقات الجديدة" />
-      <Toggle k="autostart" title="اشتغل مع بداية الجهاز">يشتغل في الخلفية بدون نافذة، عشان يوصلك التنبيه والتطبيق مقفل.</Toggle>
+      <Flag k="notifications" title="نبّهني بالحلقات الجديدة" />
+      <Flag k="autostart" title="اشتغل مع بداية الجهاز">يشتغل في الخلفية بدون نافذة، عشان يوصلك التنبيه والتطبيق مقفل.</Flag>
 
       <h2>نصوص الحلقات</h2>
       {status.transcriptTool !== 'ready' ? (
-        <div className="set"><span><b>أداة الترجمة yt-dlp غير مثبتة</b><small>أداة مستقلة مفتوحة المصدر تجيب ملفات الترجمة من يوتيوب. راجع شروط استخدام يوتيوب قبل ما تثبّتها. حجمها حوالي 35 ميجا.</small></span>
+        <div className="set"><span className="set-text"><b>أداة الترجمة yt-dlp غير مثبتة</b><small>أداة مستقلة مفتوحة المصدر تجيب ملفات الترجمة من يوتيوب. راجع شروط استخدام يوتيوب قبل ما تثبّتها. حجمها حوالي 35 ميجا.</small></span>
           <button className="btn" disabled={status.transcriptTool === 'installing'} onClick={() => run('tool', () => api('POST', 'tool'))}>{status.transcriptTool === 'installing' ? 'يثبّت' : 'ثبّتها'}</button></div>
       ) : (
-        <div className="set"><span><b>{status.queue ? `ينزّل النصوص، باقي ${count(status.queue, EPISODES)}` : `عندك نصوص ${count(status.transcriptCount, EPISODES)}`}</b><small>{status.queueError || `ينزّل حلقة كل عدة ثوانٍ عشان ما يوقفك يوتيوب. الباقي بدون نص: ${missing}.`}</small></span>
+        <div className="set"><span className="set-text"><b>{status.queue ? `ينزّل النصوص، باقي ${count(status.queue, EPISODES)}` : `عندك نصوص ${count(status.transcriptCount, EPISODES)}`}</b><small>{status.queueError || `ينزّل حلقة كل عدة ثوانٍ عشان ما يوقفك يوتيوب. الباقي بدون نص: ${missing}.`}</small></span>
           {status.queue ? <button className="btn" onClick={() => run('q', () => api('POST', 'transcripts', { stop: true }))}>أوقف</button>
             : <button className="btn" disabled={!missing} onClick={() => run('q', () => api('POST', 'transcripts', {}))}>نزّل كل النصوص</button>}</div>
       )}
 
       <h2>التلفزيون</h2>
-      <Toggle k="tvSharing" title="الربط مع تطبيق Android TV">يزامن المفضلة والمشاهدة عبر شبكة البيت. الجهازان لازم يكونون على نفس الشبكة.</Toggle>
-      {status.tv && <div className="set"><span><b dir="ltr">{status.tv.url}</b><small>اكتب هذا العنوان ورمز الربط في تطبيق التلفزيون.</small></span><code className="code">{status.tv.code}</code></div>}
+      <Flag k="tvSharing" title="الربط مع تطبيق Android TV">يزامن المفضلة والمشاهدة عبر شبكة البيت. الجهازان لازم يكونون على نفس الشبكة.</Flag>
+      {status.tv && <div className="set"><span className="set-text"><b dir="ltr">{status.tv.url}</b><small>اكتب هذا العنوان ورمز الربط في تطبيق التلفزيون.</small></span><code className="code">{status.tv.code}</code></div>}
 
       <h2>الذكاء الاصطناعي</h2>
-      <div className="set stack"><span><b>إعداد MCP</b><small>الصقه في إعدادات أي مساعد يدعم MCP على هذا الجهاز، وبعدها اسأله عن أي موضوع ويفتح لك الدقيقة.</small></span>
+      <div className="set stack"><span className="set-text"><b>إعداد MCP</b><small>الصقه في إعدادات أي مساعد يدعم MCP على هذا الجهاز، وبعدها اسأله عن أي موضوع ويفتح لك الدقيقة.</small></span>
         <pre dir="ltr">{mcp}</pre><button className="btn" onClick={() => navigator.clipboard.writeText(mcp).then(() => toast('نسخنا الإعداد.'), () => toast('ما قدرنا ننسخ. حدّد النص وانسخه يدوياً.'))}>انسخ الإعداد</button></div>
 
       <h2>المظهر</h2>
-      <div className="set"><span><b>الشكل</b></span><select aria-label="الشكل" value={settings.theme} onChange={e => saveSettings({ theme: e.target.value as Settings['theme'] })}><option value="auto">حسب الجهاز</option><option value="paper">ورقة</option><option value="board">سبورة</option></select></div>
-      <Toggle k="hideThumbnails" title="أغلفة نصية بدل الصور">يعرض العنوان بخط كبير، وما يحمّل صور يوتيوب.</Toggle>
+      <div className="set"><span className="set-text"><b>الشكل</b></span><Picker label="الشكل" value={settings.theme} onChange={v => saveSettings({ theme: v as Settings['theme'] })} options={[['auto', 'حسب الجهاز'], ['paper', 'ورقة'], ['board', 'سبورة']]} /></div>
+      <Flag k="hideThumbnails" title="أغلفة نصية بدل الصور">يعرض العنوان بخط كبير، وما يحمّل صور يوتيوب.</Flag>
 
       <h2>النسخ الاحتياطي</h2>
-      <div className="set"><span><b>المفضلة والملاحظات والتصنيفات</b><small>ملف واحد تقدر تنقله لجهاز ثاني.</small></span>
+      <div className="set"><span className="set-text"><b>المفضلة والملاحظات والتصنيفات</b><small>ملف واحد تقدر تنقله لجهاز ثاني.</small></span>
         <span className="acts"><a className="btn" href="/api/export">احفظ نسخة</a><button className="btn" onClick={() => file.current?.click()}>استورد نسخة</button></span>
         <input ref={file} type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await attempt((async () => { let d; try { d = JSON.parse(await f.text()); } catch { throw new Error('الملف تالف أو ليس نسخة احتياطية.'); } await api('POST', 'import', d); await refresh(); toast('استوردنا النسخة.'); })()); }} /></div>
-      <div className="set"><span><b>أوقف هامش</b><small>يوقف الخدمة في الخلفية، ومعها التنبيهات وMCP. يرجع يشتغل لما تفتح التطبيق.</small></span><button className="btn" onClick={() => attempt(api('POST', 'quit')).then(() => toast('توقف هامش. تقدر تقفل النافذة.'))}>أوقف</button></div>
+      <div className="set"><span className="set-text"><b>أوقف هامش</b><small>يوقف الخدمة في الخلفية، ومعها التنبيهات وMCP. يرجع يشتغل لما تفتح التطبيق.</small></span><button className="btn" onClick={() => attempt(api('POST', 'quit')).then(() => toast('توقف هامش. تقدر تقفل النافذة.'))}>أوقف</button></div>
       <p className="hint">هامش {status.version}. مشروع معجبين مستقل، لا يتبع أحمد الغندور ولا يوتيوب ولا القنوات الناشرة.</p>
     </div>
   );

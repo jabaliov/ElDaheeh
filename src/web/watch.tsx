@@ -2,23 +2,31 @@ import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../shared/categories.ts';
 import { SOURCES, type Episode, type Note, type Segment, type SubtitleTrack } from '../shared/types.ts';
 import { api, clock, dateText } from './api.ts';
-import { Row } from './cards.tsx';
+import { cat, EpisodeRow, minutes, Steps, Thumb, useTracks, watchHref } from './cards.tsx';
 import { Icon } from './icons.tsx';
 import { player, toggleFullscreen } from './player.tsx';
 import { attempt, patch, toast, useStore } from './store.ts';
-import { Empty, Mark } from './views.tsx';
+import { Empty, goalText } from './home.tsx';
+import { Picker, Praise, Tick } from './ui.tsx';
+import { Mark } from './views.tsx';
 import { normalizeArabic } from '../shared/categories.ts';
 
-export function Watch({ ep }: { ep: Episode }) {
+export function Watch({ ep, trackId, ended }: { ep: Episode; trackId: string | null; ended: boolean }) {
   const { episodes } = useStore();
+  const tracks = useTracks();
+  const track = tracks.find(t => t.id === trackId) ?? tracks.find(t => t.episodes.includes(ep.id));
   const [tab, setTab] = useState<'notes' | 'speech' | 'subs'>('notes');
   const more = episodes.filter(e => e.kind === 'episode' && e.id !== ep.id && !e.watched)
     .map(e => ({ e, n: (e.category === ep.category ? 2 : 0) + e.tags.filter(t => ep.tags.includes(t)).length * 3 + shared(e.title, ep.title) * 4 }))
     .filter(x => x.n).sort((a, b) => b.n - a.n).map(x => x.e);
+  const at = track ? track.list.findIndex(e => e.id === ep.id) : -1;
+  const next = (track && (track.list.slice(at + 1).find(e => !e.watched) ?? track.next)) || more[0];
+  const nextHref = next && watchHref(next, next.position, track?.list.includes(next) ? track.id : undefined);
   return (
     <div className="watch">
       <div className="watch-main">
         <div id="slot" />
+        {ended && <Ended key={ep.id} ep={ep} next={next} href={nextHref} trackDone={!!track && !track.next} trackName={track?.name} />}
         <h1>{ep.title}</h1>
         <p className="sub">{SOURCES[ep.source]}، {dateText(ep.published)}</p>
         <div className="acts">
@@ -28,13 +36,33 @@ export function Watch({ ep }: { ep: Episode }) {
           <a className="btn" href={`https://www.youtube.com/watch?v=${ep.id}`} target="_blank" rel="noreferrer">افتح في يوتيوب</a>
         </div>
         <Tags ep={ep} />
+        {track && <a className="in-track" href={`#/track/${track.id}`}><span><b>{track.name}</b> الحلقة {at + 1} من {track.list.length}</span><Steps t={track} /></a>}
       </div>
       <aside className="margin">
         <div className="tabs" role="tablist">{([['notes', 'ملاحظاتي'], ['speech', 'نص الحلقة'], ['subs', 'ملفات الترجمة']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
         {tab === 'notes' ? <NoteList key={ep.id} ep={ep} /> : tab === 'speech' ? <Transcript key={ep.id} ep={ep} /> : <Subs key={ep.id} ep={ep} />}
       </aside>
-      <div className="watch-more"><Row title="حلقات قريبة منها" list={more} /></div>
+      <div className="watch-more"><EpisodeRow title="حلقات قريبة منها" list={more} /></div>
     </div>
+  );
+}
+/** يظهر تحت المشغّل لما تخلص الحلقة: علامة، وسؤال، والخطوة الجاية. ما يشغّل شي من نفسه. */
+function Ended({ ep, next, href, trackDone, trackName }: { ep: Episode; next?: Episode; href?: string; trackDone: boolean; trackName?: string }) {
+  const { settings, journey } = useStore();
+  const [text, setText] = useState('');
+  const [saved, setSaved] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (!document.fullscreenElement) box.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, []);
+  const done = journey?.finishedThisWeek ?? 0, goal = settings?.weeklyGoal ?? 0;
+  const praise = settings?.encourage && (trackDone || (goal > 0 && done === goal));
+  const save = async () => { if (text.trim() && await attempt(api('POST', `episodes/${ep.id}/notes`, { text, at: null }))) setSaved(true); };
+  return (
+    <section className="ended" ref={box} aria-label="خلصت الحلقة">
+      <header><Tick draw size="3rem" /><div><h2>{trackDone ? `كمّلت مسار ${trackName}` : 'خلصتها'}</h2>{settings?.encourage && <p className="sub">{goalText(done, goal)}</p>}</div>{praise && <Praise draw>ممتاز</Praise>}</header>
+      {saved ? <p className="saved"><Tick draw size="1.25rem" /> انحفظت في ملاحظاتك.</p>
+        : <form onSubmit={e => { e.preventDefault(); void save(); }}><label htmlFor="takeaway">وش أكثر شي علق في بالك؟</label><span><input id="takeaway" value={text} onChange={e => setText(e.target.value)} placeholder="سطر واحد يكفي" autoComplete="off" /><button className="btn" disabled={!text.trim()}>احفظها</button></span></form>}
+      {next && href && <a className="up-next" href={href} data-nav><Thumb e={next} /><span><small>الجاية</small><b>{next.title}</b><small>{cat(next.category).name}{next.seconds ? `، ${minutes(next.seconds)}` : ''}</small></span><span className="btn main"><Icon n="play" fill />شغّلها</span></a>}
+    </section>
   );
 }
 const STOP = new Set(['كيف', 'لماذا', 'هل', 'من', 'في', 'عن', 'الذي', 'التي', 'علي', 'الي', 'ما', 'هو', 'جزء']);
@@ -44,7 +72,7 @@ function Tags({ ep }: { ep: Episode }) {
   const [v, setV] = useState('');
   return (
     <div className="tags">
-      <select aria-label="تصنيف الحلقة" value={ep.category} onChange={e => patch(ep.id, { category: e.target.value as Episode['category'] })}>{CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+      <Picker label="تصنيف الحلقة" value={ep.category} onChange={v => patch(ep.id, { category: v as Episode['category'] })} options={CATEGORIES.map(c => [c.id, c.name])} />
       {ep.tags.map(t => <button key={t} className="chip on" title="اضغط للإزالة" aria-label={`أزل ${t}`} onClick={() => patch(ep.id, { tags: ep.tags.filter(x => x !== t) })}>{t} <Icon n="x" /></button>)}
       <form onSubmit={e => { e.preventDefault(); const t = v.trim(); if (t && !ep.tags.includes(t)) void patch(ep.id, { tags: [...ep.tags, t] }); setV(''); }}><input value={v} onChange={e => setV(e.target.value)} placeholder="أضف تصنيفك" aria-label="أضف تصنيفك" maxLength={40} /></form>
     </div>
@@ -60,9 +88,10 @@ function NoteList({ ep }: { ep: Episode }) {
   const save = async () => { if (!text.trim()) return; const r = await attempt(api('POST', `episodes/${ep.id}/notes`, { text, at: at ?? Math.floor(player.time()) })); if (r) { setText(''); setAt(null); void load(); } };
   return (
     <div className="pane ruled">
+      {!list.length && !text && <p className="hint">سطر تكتبه الحين يرجّعك لنفس اللحظة بعد سنة.</p>}
       {list.map(n => <div className="line" key={n.id}><time>{n.at !== null && <button onClick={() => player.seek(n.at!)}>{clock(n.at)}</button>}</time><span>{n.text}</span><button className="ic" aria-label="احذف الملاحظة" onClick={() => attempt(api('DELETE', `notes/${n.id}`)).then(load)}><Icon n="trash" /></button></div>)}
       <div className="line write"><time>{at !== null ? clock(at) : ''}</time>
-        <textarea value={text} rows={2} placeholder="اكتب ملاحظة عند هذه الدقيقة" aria-label="ملاحظة جديدة"
+        <textarea id="note" value={text} rows={2} placeholder="اكتب ملاحظة عند هذه الدقيقة، أو اضغط N" aria-label="ملاحظة جديدة"
           onChange={e => { if (at === null && e.target.value) setAt(Math.floor(player.time())); if (!e.target.value) setAt(null); setText(e.target.value); }}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void save(); } }} /></div>
       <button className="btn main" disabled={!text.trim()} onClick={save}>احفظ الملاحظة</button>
@@ -118,7 +147,7 @@ function Subs({ ep }: { ep: Episode }) {
   return (
     <div className="pane">
       {list.map(t => (
-        <div className="track" key={t.lang}><span><b>{t.name}</b><small>{t.auto ? 'تلقائية من يوتيوب' : 'مكتوبة'}</small></span>
+        <div className="file" key={t.lang}><span><b>{t.name}</b><small>{t.auto ? 'تلقائية من يوتيوب' : 'مكتوبة'}</small></span>
           {t.saved ? <span className="acts">{['srt', 'vtt', 'txt'].map(f => <a key={f} className="chip" href={`/api/episodes/${ep.id}/file?format=${f}&lang=${encodeURIComponent(t.lang)}`}>{f.toUpperCase()}</a>)}</span>
             : <button className="btn" disabled={!!busy} onClick={() => wrap(t.lang, attempt(api('POST', `episodes/${ep.id}/subtitles`, { lang: t.lang, auto: t.auto })).then(r => r && load()))}><Icon n="down" />{busy === t.lang ? 'ينزّل' : 'نزّل'}</button>}</div>
       ))}

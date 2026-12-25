@@ -11,7 +11,7 @@ export const CATEGORIES = [
   { id: 'nature', name: 'أحياء وطبيعة', color: '#4B7A2B' },
   { id: 'society', name: 'مجتمع وفلسفة ولغة', color: '#8A6414' },
   { id: 'sport', name: 'رياضة', color: '#2F6FB3' },
-  { id: 'food', name: 'أكل وحياة يومية', color: '#B0641A' },
+  { id: 'food', name: 'أكل وحياة يومية', color: '#A85E16' },
   { id: 'crime', name: 'جريمة وغموض', color: '#4A4F63' },
   { id: 'misc', name: 'منوعات', color: '#5F6B66' },
 ] as const;

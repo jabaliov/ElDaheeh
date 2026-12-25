@@ -1,0 +1,144 @@
+[
+ {
+  "id": "ww2",
+  "name": "الحرب العالمية الثانية",
+  "hook": "من أول رصاصة إلى تاني يوم بعد القنبلة",
+  "episodes": [
+   "saYVbgdn3VU",
+   "14IzHF1zi28",
+   "GnpwWk_75vc",
+   "dEiS_WpFuc0",
+   "SpBgkNPysvA",
+   "JNfDiPwWgvU",
+   "BO7mALtbs_k",
+   "6Q9eK-KJlyE",
+   "b69HOs2U4lo"
+  ]
+ },
+ {
+  "id": "egypt",
+  "name": "مصر القديمة",
+  "hook": "ملوكها وأسرارها وأحجارها",
+  "episodes": [
+   "NDiAWaODyXM",
+   "PU4Nq-5Q1Sc",
+   "9LuE0YsEojI",
+   "orB4oC2XXQ0",
+   "8cXsCHsTGo8",
+   "PR7R3s8ZrWw",
+   "8ZL2AAxQmLQ"
+  ]
+ },
+ {
+  "id": "universe",
+  "name": "الكون في أسبوع",
+  "hook": "من بدايته إلى نهايته، حلقة كل يوم",
+  "episodes": [
+   "yED_4fUd8Ig",
+   "16qSo2DuHDI",
+   "E-qATMR-l7g",
+   "08r7d-WjHks",
+   "exX2Bi1EYJ4",
+   "YGFNFdpJWPk",
+   "0urc3PabvOs"
+  ]
+ },
+ {
+  "id": "self",
+  "name": "افهم نفسك",
+  "hook": "وش يصير داخل راسك",
+  "episodes": [
+   "XBTk4hQvgG0",
+   "51MSQkHRwDg",
+   "hsVCF5qehIw",
+   "8G9KkBdgYY8",
+   "iLyKbfr89Mc",
+   "HtgT8Zmf35c",
+   "XKnkiSJGjTk"
+  ]
+ },
+ {
+  "id": "russia",
+  "name": "روسيا من القيصر إلى بوتين",
+  "hook": "قرن كامل في سبع حلقات",
+  "episodes": [
+   "MDeuD1dbh8Q",
+   "uIcUFR7TTvo",
+   "tf6zUc7aBLM",
+   "xXvU3Dr554Y",
+   "3IZ36779aQc",
+   "YrDrtS4bnhI",
+   "vZMIvR89A6U"
+  ]
+ },
+ {
+  "id": "money",
+  "name": "افهم الفلوس",
+  "hook": "بدون ما تدرس اقتصاد",
+  "episodes": [
+   "1V7DVYpnSPs",
+   "CG48pSyK8GU",
+   "KBCMXaWRRE8",
+   "s0t_4MSQEYQ",
+   "VUdN7puocNY",
+   "Sla8OQ_vHi4",
+   "lH7vAzmmB-M",
+   "e4jG8FiPfVc"
+  ]
+ },
+ {
+  "id": "islamic",
+  "name": "من ذي قار إلى المماليك",
+  "hook": "معارك وفتوحات وسقوط",
+  "episodes": [
+   "DbuoaakWh7g",
+   "2BggFNfXPGg",
+   "ndDSORY8mrU",
+   "Ur-JBlBPt6I",
+   "zfBve7gvF2Y",
+   "YXcg79ZcQc4",
+   "-DVXdsZbcf8"
+  ]
+ },
+ {
+  "id": "america",
+  "name": "أمريكا",
+  "hook": "من الاستقلال إلى ترامب",
+  "episodes": [
+   "pPFg52YBek0",
+   "FeIc82GEYxI",
+   "m4FV-c101B4",
+   "sqZqANdRKrk",
+   "lH7vAzmmB-M",
+   "yc7x5jNhXIQ",
+   "uA-h1CmScHQ"
+  ]
+ },
+ {
+  "id": "football",
+  "name": "أساطير الكورة",
+  "hook": "قصص أكبر من الملعب",
+  "episodes": [
+   "RiNp0upos30",
+   "kE8Sc_sqauE",
+   "gekPW9EUfvg",
+   "r8aaonxBWVM",
+   "4gZFVrePKSU",
+   "clR1RITS18E",
+   "0gxgHRda7Do"
+  ]
+ },
+ {
+  "id": "genius",
+  "name": "عقول غيّرت العالم",
+  "hook": "علماء تعرف أسماءهم وما تعرف قصصهم",
+  "episodes": [
+   "FzE2Wx3muik",
+   "4i7c8g5lA5U",
+   "zGQ3zRDylJo",
+   "MLgVNKRkhdw",
+   "QpIHg8dhBEE",
+   "8n3UH7XOu8k"
+  ]
+ }
+]

@@ -39,7 +39,7 @@ android {
 }
 
 val copyCatalog by tasks.registering(Copy::class) {
-    from(rootDir.resolve("../data/catalog.json"))
+    from(rootDir.resolve("../data/catalog.json"), rootDir.resolve("../data/tracks.json"))
     into(layout.buildDirectory.dir("catalog"))
 }
 tasks.named("preBuild") { dependsOn(copyCatalog) }

@@ -1,0 +1,21 @@
+/* نظام تصميم هامش: كل قيمة في style.css لازم تجي من هنا. الشرح في docs/DESIGN.md */
+:root {
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
+  --t-sm: .875rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.75rem; --t-2xl: 2.5rem; --t-3xl: clamp(2.5rem, 4.4vw, 4rem);
+  --r-sm: .25rem; --r-md: .5rem; --r-full: 99rem;
+  --w-regular: 400; --w-strong: 600; --w-display: 720;
+  --display: 'Alexandria Variable', sans-serif; --body: 'IBM Plex Sans Arabic', sans-serif; --pen: 'Aref Ruqaa', serif;
+  --fast: 140ms; --pen-speed: 520ms; --ease: cubic-bezier(.2, .7, .2, 1);
+  --control: 2.75rem; --rail: 14rem; --rail-video: 24.5rem; --line: 1px; --rule-w: 6px;
+
+  --paper: #f6f9fe; --sheet: #ffffff; --press: #e6edf9; --ink: #18244a; --soft: #505c84; --rule: #cfdcf0; --edge: #7c89ad;
+  --red: #c92a42; --hl: #ffe46b; --on-hl: #18244a; --action: #18244a; --on-action: #ffffff; --action-hover: #2b3b70;
+  --label: #fffdf4; --on-label: #18244a; --label-soft: #505c84;
+  --shade: rgb(8 14 30 / .8); --on-shade: #ffffff; --lift: 0 1rem 3rem rgb(12 20 44 / .22);
+  color-scheme: light;
+}
+:root[data-theme='board'] {
+  --paper: #16241f; --sheet: #1e322a; --press: #29423a; --ink: #eef4ea; --soft: #a9bdb2; --rule: #31493f; --edge: #71897d;
+  --red: #f28b7e; --hl: #f5d75f; --on-hl: #16241f; --action: #f5d75f; --on-action: #16241f; --action-hover: #ffe88c;
+  --lift: 0 1rem 3rem rgb(4 10 8 / .55); color-scheme: dark;
+}

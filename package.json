@@ -1,6 +1,6 @@
 {
   "name": "hamish",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "هامش: مكتبة مفتوحة المصدر لحلقات الدحيح على يوتيوب. An unofficial, open-source library for El-Daheeh episodes.",
   "license": "MIT",
   "type": "module",
@@ -32,9 +32,11 @@
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^6.0.0",
+    "@fontsource/aref-ruqaa": "^6.0.0",
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "react": "^19.3.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   }

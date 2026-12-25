@@ -25,7 +25,7 @@ export function toggleFullscreen() {
 }
 
 /** المشغّل يبقى في مكان واحد من الصفحة ولا ينتقل، فما ينقطع الفيديو لما تتصفح. */
-export function Player({ ep, start, nonce, docked, onExpand, onClose }: { ep: Episode; start: number; nonce: number; docked: boolean; onExpand: () => void; onClose: () => void }) {
+export function Player({ ep, start, nonce, docked, onExpand, onClose, onEnd }: { ep: Episode; start: number; nonce: number; docked: boolean; onExpand: () => void; onClose: () => void; onEnd: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const cur = useRef(ep.id);
@@ -57,19 +57,28 @@ export function Player({ ep, start, nonce, docked, onExpand, onClose }: { ep: Ep
         videoId: cur.current, width: '100%', height: '100%',
         playerVars: { autoplay: 1, start: Math.floor(start), rel: 0, hl: 'ar', playsinline: 1, origin: location.origin },
         events: {
-          onStateChange: (e: any) => { if (e.data === 0) void patch(cur.current, { watched: true }); if (e.data === 2) save(); },
+          onStateChange: (e: any) => { if (e.data === 0) finish(); if (e.data === 2) save(); },
           onError: (e: any) => setError([101, 150].includes(e.data) ? 'صاحب الفيديو لا يسمح بتشغيله خارج يوتيوب.' : 'تعذّر تشغيل الفيديو. قد يكون محذوفاً أو غير متاح في بلدك.'),
         },
       });
     }, e => setError(e.message));
     let last = 0;
+    const done = new Set<string>();
+    const finish = () => {
+      if (done.has(cur.current)) return;
+      done.add(cur.current);
+      void patch(cur.current, { watched: true, finished: true });
+      onEnd(cur.current);
+    };
     const save = () => {
       const t = player.time(), d = yt?.getDuration?.() ?? 0, e = getState().byId.get(cur.current);
       if (!e || !t || Math.abs(t - last) < 3) return;
+      // الوقت المحسوب هو وقت المشاهدة الفعلي، مو القفز بين الدقائق
+      const step = t - last, spent = step > 0 && step < 20 ? step : 0;
       last = t;
       // آخر 5% من الحلقة عادةً ختام ومصادر
-      if (d && t > d * 0.95) { if (!e.watched) void patch(e.id, { watched: true }); }
-      else void patch(e.id, { position: t, ...(e.seconds ? {} : { seconds: d }) });
+      if (d && t > d * 0.95) finish();
+      else void patch(e.id, { position: t, spent, ...(e.seconds ? {} : { seconds: d }) });
     };
     const iv = setInterval(save, 8000);
     addEventListener('pagehide', save);

@@ -72,3 +72,20 @@ test('ملفات الترجمة: قراءة وكتابة', () => {
   assert.deepEqual(parseCaptions(toFormat(segs, 'vtt')), segs);
   assert.equal(paragraphs([{ start: 0, text: 'أ' }, { start: 5, text: 'ب' }, { start: 30, text: 'ج' }]).length, 2);
 });
+test('دفتر الأسبوع يحسب من المشغّل فقط', () => {
+  const s = new Store(':memory:');
+  s.upsert([ep('aaaaaaaaaaa', 'أ'), ep('bbbbbbbbbbb', 'ب')], false);
+  s.patch('aaaaaaaaaaa', { watched: true });
+  assert.equal(s.journey().finishedThisWeek, 0);
+  s.patch('bbbbbbbbbbb', { position: 30, spent: 15 });
+  s.patch('bbbbbbbbbbb', { position: 40, spent: 9999 });
+  s.patch('bbbbbbbbbbb', { watched: true, finished: true });
+  s.patch('bbbbbbbbbbb', { finished: true });
+  const j = s.journey();
+  assert.deepEqual([j.finishedThisWeek, j.secondsThisWeek, j.watched, j.total, j.week.length], [1, 75, 2, 2, 7]);
+});
+test('الإعدادات ترفض القيم الغلط', () => {
+  const s = new Store(':memory:');
+  const x = s.saveSettings({ weeklyGoal: 900, interests: 'history', theme: 5, encourage: false });
+  assert.deepEqual([x.weeklyGoal, x.interests, x.theme, x.encourage], [21, [], 'auto', false]);
+});

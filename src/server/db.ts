@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { guessCategory, normalizeArabic, type CategoryId } from '../shared/categories.ts';
-import type { Episode, Hit, Note, Segment, Settings, SourceId, Kind } from '../shared/types.ts';
+import type { Episode, Hit, Journey, Note, Segment, Settings, SourceId, Kind } from '../shared/types.ts';
 
 export function dataDir(): string {
   const home = os.homedir();
@@ -21,6 +21,7 @@ export interface CatalogEpisode {
 
 export const DEFAULT_SETTINGS: Settings = {
   notifications: true, autostart: false, tvSharing: false, theme: 'auto', hideThumbnails: false,
+  encourage: true, weeklyGoal: 3, interests: [], onboarded: false, dismissed: [],
 };
 
 /** مدة تعتبر بعدها الحلقة الجديدة «قديمة» */
@@ -46,6 +47,8 @@ export class Store {
         id TEXT NOT NULL, lang TEXT NOT NULL, auto INTEGER NOT NULL, segments TEXT NOT NULL, PRIMARY KEY(id, lang));
       CREATE VIRTUAL TABLE IF NOT EXISTS speech USING fts5(
         norm, id UNINDEXED, lang UNINDEXED, start UNINDEXED, text UNINDEXED);
+      CREATE TABLE IF NOT EXISTS activity(
+        day TEXT NOT NULL, id TEXT NOT NULL, seconds REAL NOT NULL DEFAULT 0, finished INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, id));
       CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     `);
   }
@@ -66,7 +69,8 @@ export class Store {
   saveSettings(patch: Partial<Settings>): Settings {
     const next = this.settings();
     for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[])
-      if (patch[k] !== undefined && typeof patch[k] === typeof DEFAULT_SETTINGS[k]) (next as any)[k] = patch[k];
+      if (patch[k] !== undefined && typeof patch[k] === typeof DEFAULT_SETTINGS[k] && Array.isArray(patch[k]) === Array.isArray(DEFAULT_SETTINGS[k])) (next as any)[k] = patch[k];
+    next.weeklyGoal = Math.min(21, Math.max(0, Math.round(next.weeklyGoal) || 0));
     this.setKv('settings', JSON.stringify(next));
     return next;
   }
@@ -110,7 +114,7 @@ export class Store {
     return r ? this.row(r) : undefined;
   }
 
-  patch(id: string, p: { favorite?: boolean; watched?: boolean; position?: number; category?: string; tags?: string[]; seconds?: number }) {
+  patch(id: string, p: { favorite?: boolean; watched?: boolean; position?: number; category?: string; tags?: string[]; seconds?: number; spent?: number; finished?: boolean }) {
     this.tx(() => {
       const now = Date.now();
       this.db.prepare('INSERT OR IGNORE INTO state(id) VALUES(?)').run(id);
@@ -121,12 +125,29 @@ export class Store {
       if (typeof p.category === 'string') set('category', p.category);
       if (typeof p.seconds === 'number' && p.seconds > 0)
         this.db.prepare('UPDATE episodes SET seconds=? WHERE id=? AND seconds=0').run(Math.round(p.seconds), id);
+      // النشاط ينحسب من المشغّل فقط، فتعليم الحلقات القديمة كمشاهَدة ما يغيّر دفتر الأسبوع
+      const spent = typeof p.spent === 'number' && p.spent > 0 ? Math.min(p.spent, 60) : 0;
+      if (spent || p.finished === true)
+        this.db.prepare(`INSERT INTO activity VALUES(?,?,?,?) ON CONFLICT(day,id) DO UPDATE SET
+          seconds=seconds+excluded.seconds, finished=max(finished, excluded.finished)`).run(localDay(new Date()), id, spent, +(p.finished === true));
       if (Array.isArray(p.tags)) {
         this.db.prepare('DELETE FROM tags WHERE id=?').run(id);
         const add = this.db.prepare('INSERT OR IGNORE INTO tags VALUES(?,?)');
         for (const t of p.tags) { const v = String(t).trim().slice(0, 40); if (v) add.run(id, v); }
       }
     });
+  }
+
+  journey(now = new Date()): Journey {
+    const week = Array.from({ length: 7 }, (_, i) => localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + i)));
+    const rows = this.db.prepare('SELECT day, sum(seconds) AS seconds, sum(finished) AS finished FROM activity WHERE day BETWEEN ? AND ? GROUP BY day').all(week[0], week[6]) as any[];
+    const days = week.map(day => { const r = rows.find(x => x.day === day); return { day, seconds: Math.round(r?.seconds ?? 0), finished: r?.finished ?? 0 }; });
+    const n = (q: string) => (this.db.prepare(q).get() as any).n as number;
+    return {
+      week: days, finishedThisWeek: days.reduce((a, d) => a + d.finished, 0), secondsThisWeek: days.reduce((a, d) => a + d.seconds, 0),
+      watched: n("SELECT count(*) AS n FROM state s JOIN episodes e ON e.id=s.id WHERE s.watched=1 AND e.kind='episode'"),
+      total: n("SELECT count(*) AS n FROM episodes WHERE kind='episode'"),
+    };
   }
 
   notes(id?: string): Note[] {
@@ -173,6 +194,7 @@ export class Store {
       state: this.db.prepare('SELECT * FROM state').all(),
       tags: this.db.prepare('SELECT * FROM tags').all(),
       notes: this.db.prepare('SELECT id, at, text, created FROM notes').all(),
+      activity: this.db.prepare('SELECT * FROM activity').all(),
     };
   }
   import(d: any) {
@@ -181,6 +203,8 @@ export class Store {
       this.mergeState(d.state);
       const tag = this.db.prepare('INSERT OR IGNORE INTO tags VALUES(?,?)');
       for (const t of d.tags ?? []) tag.run(String(t.id), String(t.tag));
+      const act = this.db.prepare('INSERT INTO activity VALUES(?,?,?,?) ON CONFLICT(day,id) DO UPDATE SET seconds=max(seconds, excluded.seconds), finished=max(finished, excluded.finished)');
+      for (const a of d.activity ?? []) act.run(String(a.day), String(a.id), Number(a.seconds) || 0, +!!a.finished);
       const dup = this.db.prepare('SELECT 1 FROM notes WHERE id=? AND created=? AND text=?');
       const note = this.db.prepare('INSERT INTO notes(id, at, text, created) VALUES(?,?,?,?)');
       for (const n of d.notes ?? [])
@@ -197,6 +221,8 @@ export class Store {
       q.run(String(s.id), +!!s.favorite, +!!s.watched, Number(s.position) || 0, Number(s.last_watched) || 0, s.category ?? null, Number(s.updated) || 0);
   }
 }
+
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** يجمع أسطر الترجمة القصيرة في فقرات تقارب 20 ثانية عشان البحث يلقى الجملة كاملة */
 export function paragraphs(segs: Segment[], span = 20): Segment[] {
