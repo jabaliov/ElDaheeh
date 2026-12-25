@@ -4,24 +4,18 @@ import fs from 'node:fs';
 import { cleanTitle, FEEDS } from '../src/server/feeds.ts';
 import { guessCategory } from '../src/shared/categories.ts';
 
-const context = { client: { clientName: 'WEB', clientVersion: '2.20261222.00.00', hl: 'en', gl: 'US' } };
+// العناوين بلغتها الأصلية (ar)، والتواريخ بالإنجليزي عشان تنقرأ آلياً
+const client = hl => ({ client: { clientName: 'WEB', clientVersion: '2.20261222.00.00', hl, gl: 'US' } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function post(endpoint, body) {
+async function post(endpoint, body, hl = 'ar') {
   const r = await fetch(`https://www.youtube.com/youtubei/v1/${endpoint}?prettyPrint=false`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context, ...body }),
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ context: client(hl), ...body }),
   });
   if (!r.ok) throw new Error(`${endpoint}: HTTP ${r.status}`);
   return r.json();
 }
 const walk = (n, f) => { if (n && typeof n === 'object') for (const k in n) { f(k, n[k]); walk(n[k], f); } };
 const seconds = s => (s ? s.split(':').reduce((a, b) => a * 60 + Number(b), 0) : 0);
-
-function ago(text) {
-  const m = text.match(/(\d+)\s+(second|minute|hour|day|week|month|year)/);
-  if (!m) return '';
-  const days = { second: 0, minute: 0, hour: 0, day: 1, week: 7, month: 30.4, year: 365.25 }[m[2]] * Number(m[1]);
-  return new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-}
 
 async function playlist(id) {
   const items = [];
@@ -35,7 +29,6 @@ async function playlist(id) {
         items.push({
           id: v.contentId, title: meta?.title?.content ?? '',
           seconds: seconds(JSON.stringify(v.contentImage).match(/"text":"([\d:]+)"/)?.[1]),
-          published: ago(JSON.stringify(meta?.metadata ?? '')),
         });
       }
       if (k === 'continuationItemViewModel') walk(v, (a, b) => { if (a === 'continuationCommand' && b?.token) token ??= b.token; });
@@ -48,7 +41,7 @@ async function playlist(id) {
 }
 
 async function exactDate(id) {
-  const s = JSON.stringify(await post('next', { videoId: id }));
+  const s = JSON.stringify(await post('next', { videoId: id }, 'en'));
   for (const m of s.matchAll(/"(?:dateText|publishDate)":\{"simpleText":"([^"]+)"/g)) {
     const d = new Date(m[1].replace(/^(Premiered|Streamed live on|Published on)\s*/, '') + ' UTC');
     if (!Number.isNaN(+d)) return d.toISOString().slice(0, 10);
@@ -67,7 +60,7 @@ for (const f of FEEDS) {
     const prev = known.get(x.id);
     const title = cleanTitle(x.title);
     const kind = x.seconds >= (f.source === 'nma' ? 240 : 180) || (f.source === 'kibreet' && x.seconds > 0) ? 'episode' : 'short';
-    episodes.push({ id: x.id, title, source: f.source, seconds: x.seconds, published: prev?.exact ? prev.published : x.published,
+    episodes.push({ id: x.id, title, source: f.source, seconds: x.seconds, published: prev?.published ?? new Date().toISOString().slice(0, 10),
       exact: prev?.exact ?? false, kind, category: prev?.category ?? guessCategory(title) });
   }
 }

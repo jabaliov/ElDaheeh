@@ -1,0 +1,238 @@
+package io.github.jabaliov.hamish.tv
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.tv.material3.*
+import coil.compose.AsyncImage
+import kotlinx.coroutines.delay
+
+private val Board = Color(0xFF16241F)
+private val Sheet = Color(0xFF1E322A)
+private val Chalk = Color(0xFFEEF4EA)
+private val Soft = Color(0xFFA5B9AE)
+private val Red = Color(0xFFEC7A6C)
+private val Yellow = Color(0xFFF5D75F)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Yellow, onPrimary = Board, surface = Board, onSurface = Chalk, background = Board, onBackground = Chalk)) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalContentColor provides Chalk) { App() }
+            }
+        }
+    }
+}
+
+private enum class Page(val label: String) { Home("الرئيسية"), Favorites("المفضلة"), Search("البحث"), Link("ربط الكمبيوتر") }
+
+@Composable
+private fun App(model: LibraryModel = viewModel()) {
+    var page by remember { mutableStateOf(Page.Home) }
+    var open by remember { mutableStateOf<String?>(null) }
+    val episode = model.episodes.find { it.id == open }
+    BackHandler(enabled = open != null || page != Page.Home) { if (open != null) open = null else page = Page.Home }
+
+    Row(Modifier.fillMaxSize().background(Board)) {
+        Column(Modifier.width(190.dp).fillMaxHeight().padding(start = 40.dp, top = 32.dp, end = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("هامش", fontSize = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 18.dp))
+            Page.entries.forEach { p ->
+                Surface(
+                    onClick = { open = null; page = p }, modifier = Modifier.fillMaxWidth(), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
+                    colors = ClickableSurfaceDefaults.colors(containerColor = if (page == p) Sheet else Color.Transparent, contentColor = if (page == p) Chalk else Soft, focusedContainerColor = Yellow, focusedContentColor = Board),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+                ) { Text(p.label, Modifier.padding(horizontal = 12.dp, vertical = 9.dp), fontSize = 16.sp) }
+            }
+        }
+        // خط الهامش المزدوج
+        Box(Modifier.width(5.dp).fillMaxHeight().drawBehind {
+            drawLine(Red, Offset(1f, 0f), Offset(1f, size.height), 1.5.dp.toPx())
+            drawLine(Red, Offset(size.width, 0f), Offset(size.width, size.height), 1.5.dp.toPx())
+        })
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            when {
+                episode != null -> Details(episode, model)
+                page == Page.Home -> Home(model.episodes) { open = it.id }
+                page == Page.Favorites -> Favorites(model.episodes.filter { it.favorite }) { open = it.id }
+                page == Page.Search -> Search(model.episodes) { open = it.id }
+                else -> LinkPage(model)
+            }
+            if (model.message.isNotEmpty()) {
+                LaunchedEffect(model.message) { delay(6000); model.message = "" }
+                Text(model.message, Modifier.align(Alignment.BottomStart).padding(28.dp).background(Chalk, RoundedCornerShape(6.dp)).padding(horizontal = 18.dp, vertical = 10.dp), color = Board, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Home(all: List<Episode>, onOpen: (Episode) -> Unit) {
+    val rows = remember(all) {
+        buildList {
+            add("كمّل من حيث وقفت" to all.filter { it.lastWatched > 0 && !it.watched }.sortedByDescending { it.lastWatched }.take(20))
+            add("آخر الحلقات" to all.take(20))
+            CATEGORIES.filter { it.id != "misc" }.forEach { c -> add(c.name to all.filter { it.category == c.id && !it.watched }.take(30)) }
+        }.filter { it.second.isNotEmpty() }
+    }
+    LazyColumn(contentPadding = PaddingValues(top = 32.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
+        items(rows, key = { it.first }) { (title, list) ->
+            Column {
+                Text(title, Modifier.padding(start = 28.dp, bottom = 10.dp), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                LazyRow(contentPadding = PaddingValues(start = 28.dp, end = 48.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    items(list, key = { it.id }) { Tile(it, Modifier.width(210.dp)) { onOpen(it) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tile(e: Episode, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.alpha(if (e.watched) 0.6f else 1f)) {
+        Surface(
+            onClick = onClick, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(5.dp)),
+            colors = ClickableSurfaceDefaults.colors(containerColor = color(e), focusedContainerColor = color(e)),
+            border = ClickableSurfaceDefaults.border(focusedBorder = Border(androidx.compose.foundation.BorderStroke(3.dp, Yellow))),
+            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        ) { Cover(e, 15) }
+        Text(e.title, Modifier.padding(top = 8.dp), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)
+    }
+}
+
+private fun color(e: Episode) = Color((CATEGORIES.find { it.id == e.category } ?: CATEGORIES.last()).color)
+
+/** غلاف نصي يبان لحد ما تتحمّل الصورة، ويبقى إذا ما فيه نت */
+@Composable
+private fun Cover(e: Episode, size: Int) {
+    Box(Modifier.fillMaxSize().background(color(e))) {
+        Text(e.title, Modifier.padding((size * 0.9f).dp), color = Color.White, fontSize = size.sp, fontWeight = FontWeight.Bold, lineHeight = (size * 1.4f).sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        AsyncImage("https://i.ytimg.com/vi/${e.id}/mqdefault.jpg", null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (e.seconds > 0) Text(clock(e.seconds), Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xC7000000), RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 1.dp), color = Color.White, fontSize = 12.sp)
+    }
+}
+
+private fun clock(s: Int) = if (s >= 3600) "%d:%02d:%02d".format(java.util.Locale.ROOT, s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(java.util.Locale.ROOT, s / 60, s % 60)
+
+@Composable
+private fun Details(e: Episode, model: LibraryModel) {
+    val ctx = LocalContext.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(e.id) { focus.requestFocus() }
+    Row(Modifier.fillMaxSize().padding(start = 32.dp, end = 48.dp), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1.15f).aspectRatio(16f / 9f)) { Cover(e, 28) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(e.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 38.sp)
+            Text(CATEGORIES.find { it.id == e.category }?.name ?: "", color = Soft, fontSize = 15.sp)
+            fun start(at: Int) {
+                model.update(e.id) { it.copy(lastWatched = System.currentTimeMillis()) }
+                if (!play(ctx, e.id, at)) model.message = "ثبّت تطبيق يوتيوب على التلفزيون عشان تشتغل الحلقة."
+            }
+            val at = e.position.toInt()
+            Action(if (at > 30) "كمّل من ${clock(at)}" else "شغّل في يوتيوب", Modifier.focusRequester(focus)) { start(if (at > 30) at else 0) }
+            if (at > 30) Action("من البداية") { start(0) }
+            Action(if (e.favorite) "أزلها من المفضلة" else "أضف للمفضلة") { model.update(e.id) { it.copy(favorite = !it.favorite) } }
+            Action(if (e.watched) "علّمها كغير مشاهَدة" else "علّمها كمشاهَدة") { model.update(e.id) { it.copy(watched = !it.watched, position = 0.0) } }
+        }
+    }
+}
+
+@Composable
+private fun Action(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Surface(
+    onClick = onClick, modifier = modifier.widthIn(min = 230.dp), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
+    colors = ClickableSurfaceDefaults.colors(containerColor = Sheet, contentColor = Chalk, focusedContainerColor = Yellow, focusedContentColor = Board),
+    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+) { Text(label, Modifier.padding(horizontal = 18.dp, vertical = 11.dp), fontSize = 16.sp, fontWeight = FontWeight.Medium) }
+
+/** يفتح تطبيق يوتيوب الرسمي بحساب صاحب التلفزيون، فاشتراك Premium يشتغل كالعادة */
+private fun play(ctx: Context, id: String, at: Int): Boolean {
+    val uri = Uri.parse("https://www.youtube.com/watch?v=$id" + if (at > 0) "&t=${at}s" else "")
+    for (pkg in listOf("com.google.android.youtube.tv", "com.google.android.youtube", null)) {
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)); return true } catch (_: ActivityNotFoundException) { }
+    }
+    return false
+}
+
+@Composable
+private fun Favorites(list: List<Episode>, onOpen: (Episode) -> Unit) = Column(Modifier.padding(top = 32.dp)) {
+    Text("المفضلة", Modifier.padding(start = 28.dp, bottom = 14.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    if (list.isEmpty()) Text("افتح أي حلقة واضغط «أضف للمفضلة»، وتلقاها هنا.", Modifier.padding(start = 28.dp), color = Soft, fontSize = 16.sp)
+    else Tiles(list, onOpen)
+}
+
+@Composable
+private fun Tiles(list: List<Episode>, onOpen: (Episode) -> Unit) = LazyVerticalGrid(
+    GridCells.Fixed(3), contentPadding = PaddingValues(start = 28.dp, end = 48.dp, top = 8.dp, bottom = 48.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp),
+) { items(list, key = { it.id }) { Tile(it) { onOpen(it) } } }
+
+private fun norm(s: String) = s.replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "").replace(Regex("[أإآ]"), "ا").replace('ى', 'ي').replace('ة', 'ه').lowercase()
+
+@Composable
+private fun Search(all: List<Episode>, onOpen: (Episode) -> Unit) = Column(Modifier.padding(top = 32.dp)) {
+    var q by remember { mutableStateOf("") }
+    Field(q, { q = it }, "اكتب كلمة من عنوان الحلقة", Modifier.padding(start = 28.dp, end = 48.dp, bottom = 14.dp).fillMaxWidth())
+    val list = remember(q, all) { val w = norm(q).split(' ').filter { it.isNotBlank() }; if (w.isEmpty()) emptyList() else all.filter { e -> val t = norm(e.title); w.all { it in t } }.take(60) }
+    if (q.isNotBlank() && list.isEmpty()) Text("ما لقينا «$q» في العناوين.", Modifier.padding(start = 28.dp), color = Soft, fontSize = 16.sp)
+    Tiles(list, onOpen)
+}
+
+@Composable
+private fun Field(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, type: KeyboardType = KeyboardType.Text) {
+    var focused by remember { mutableStateOf(false) }
+    BasicTextField(
+        value, onChange, modifier.onFocusChanged { focused = it.isFocused }.background(Sheet, RoundedCornerShape(6.dp)).border(2.dp, if (focused) Yellow else Color.Transparent, RoundedCornerShape(6.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
+        textStyle = TextStyle(color = Chalk, fontSize = 18.sp), singleLine = true, cursorBrush = SolidColor(Yellow), keyboardOptions = KeyboardOptions(keyboardType = type),
+        decorationBox = { inner -> Box { if (value.isEmpty()) Text(hint, color = Soft, fontSize = 18.sp); inner() } },
+    )
+}
+
+@Composable
+private fun LinkPage(model: LibraryModel) = Column(Modifier.padding(start = 28.dp, top = 32.dp, end = 48.dp).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    var host by remember { mutableStateOf(model.host) }
+    var code by remember { mutableStateOf(model.code) }
+    Text("ربط الكمبيوتر", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    Text("افتح هامش على الكمبيوتر، ومن الإعدادات شغّل «الربط مع تطبيق Android TV»، واكتب العنوان والرمز هنا.", color = Soft, fontSize = 16.sp, lineHeight = 25.sp)
+    Field(host, { host = it }, "العنوان، مثل 192.168.1.20:4748", Modifier.fillMaxWidth(), KeyboardType.Uri)
+    Field(code, { code = it }, "رمز الربط", Modifier.fillMaxWidth(), KeyboardType.Number)
+    Action(if (model.linked) "زامن الآن" else "اربط") { if (host.isNotBlank() && code.isNotBlank()) model.link(host, code) else model.message = "اكتب العنوان والرمز أولاً." }
+}

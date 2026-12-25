@@ -234,6 +234,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
         const b = await body(req);
         return json(res, 200, { result: openEpisode(String(b.id), Math.max(0, Number(b.at) || 0)) });
       }
+      case 'POST quit': json(res, 200, {}); return void setTimeout(() => process.emit('SIGTERM'), 100);
       case 'POST window': openWindow(ORIGIN); return json(res, 200, {});
       default: throw new HttpError(404, 'غير موجود');
     }
