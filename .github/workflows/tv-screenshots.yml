@@ -20,10 +20,7 @@ jobs:
           target: android-tv
           arch: x86
           profile: tv_1080p
-          # بدون إنترنت تظهر الأغلفة النصية بدل صور يوتيوب
-          script: |
-            adb shell svc wifi disable; adb shell svc data disable
-            bash android-tv/smoke.sh
+          script: bash android-tv/smoke.sh
       - run: |
           for f in home browse details favorite; do cp "android-tv/smoke/$f.png" "docs/images/tv-$f.png"; done
           git config user.name 'github-actions[bot]'

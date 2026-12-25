@@ -8,7 +8,7 @@ shot() { adb exec-out screencap -p > "smoke/$1.png"; }
 key() { for k in "$@"; do adb shell input keyevent "KEYCODE_DPAD_$k"; sleep 1; done; }
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
-adb shell am start -W -n $pkg/.MainActivity
+adb shell am start -W -n $pkg/.MainActivity --ez text_covers true
 sleep 12; shot home
 key LEFT LEFT DOWN; shot browse
 key CENTER; sleep 2; shot details

@@ -53,9 +53,13 @@ private val Soft = Color(0xFFA5B9AE)
 private val Red = Color(0xFFEC7A6C)
 private val Yellow = Color(0xFFF5D75F)
 
+/** أغلفة نصية بدل صور يوتيوب، تستخدمها لقطات الشرح */
+private var textCovers = false
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        textCovers = intent.getBooleanExtra("text_covers", false)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Yellow, onPrimary = Board, surface = Board, onSurface = Chalk, background = Board, onBackground = Chalk)) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalContentColor provides Chalk) { App() }
@@ -146,7 +150,7 @@ private fun color(e: Episode) = Color((CATEGORIES.find { it.id == e.category } ?
 private fun Cover(e: Episode, size: Int) {
     Box(Modifier.fillMaxSize().background(color(e))) {
         Text(e.title, Modifier.padding((size * 0.9f).dp), color = Color.White, fontSize = size.sp, fontWeight = FontWeight.Bold, lineHeight = (size * 1.4f).sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
-        AsyncImage("https://i.ytimg.com/vi/${e.id}/mqdefault.jpg", null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (!textCovers) AsyncImage("https://i.ytimg.com/vi/${e.id}/mqdefault.jpg", null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         if (e.seconds > 0) Text(clock(e.seconds), Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xC7000000), RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 1.dp), color = Color.White, fontSize = 12.sp)
     }
 }
