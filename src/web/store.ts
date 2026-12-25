@@ -34,7 +34,7 @@ export async function boot(onOpen: (id: string, at: number) => void) {
   es.onerror = () => { lost = true; };
   es.onmessage = async m => {
     const { type, data } = JSON.parse(m.data);
-    if (type === 'episode') swap(await api<Episode>('GET', `episodes/${data.id}`));
+    if (type === 'episode') { swap(await api<Episode>('GET', `episodes/${data.id}`)); void refreshStatus(); }
     else if (type === 'synced') { await refresh(); void refreshStatus(); }
     else if (type === 'status') void refreshStatus();
     else if (type === 'open') onOpen(data.id, data.at);

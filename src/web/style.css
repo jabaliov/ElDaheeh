@@ -108,7 +108,7 @@ select { padding: .4rem .7rem; border: 1px solid var(--rule); border-radius: 6px
 :is(a, button).line:hover { background: var(--press); }
 .ruled .line { border-bottom: 1px solid var(--rule); } .ruled > .btn { margin-top: .9rem; }
 .line textarea { width: 100%; border: 0; background: none; resize: vertical; padding: 0; min-height: 3.4em; field-sizing: content; }
-.lines { max-height: 33rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding: 4px; }
+.lines { position: relative; max-height: 33rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding: 4px; }
 .now span { background: linear-gradient(var(--hl), var(--hl)); color: var(--hl-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 mark { background: var(--hl); color: var(--hl-ink); padding: 0 .1em; }
 .find { width: 100%; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); margin-bottom: .8rem; }

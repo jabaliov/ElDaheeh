@@ -77,6 +77,14 @@ function Transcript({ ep }: { ep: Episode }) {
   const [q, setQ] = useState('');
   const [now, setNow] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  const line = useRef(-1);
+  // يتبع السطر الحالي، ويوقف إذا كنت تقرأ أو تبحث
+  useEffect(() => {
+    const b = box.current, el = b?.querySelector<HTMLElement>('.now');
+    if (!b || !el || q || el.offsetTop === line.current || b.matches(':hover, :focus-within')) return;
+    line.current = el.offsetTop;
+    b.scrollTo({ top: el.offsetTop - b.clientHeight / 3 });
+  });
   useEffect(() => { void attempt(api<{ segments: Segment[] } | null>('GET', `episodes/${ep.id}/transcript`)).then(t => setSegs(t?.segments ?? [])); }, [ep.id, ep.hasTranscript]);
   useEffect(() => { const i = setInterval(() => setNow(player.time()), 1000); return () => clearInterval(i); }, []);
   if (!segs) return null;
