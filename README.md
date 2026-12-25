@@ -25,6 +25,8 @@
 - **MCP:** مساعدك الذكي يبحث ويقرأ النص ويفتح لك الدقيقة
 
 ![ملاحظات مربوطة بالدقيقة](docs/images/notes.png)
+![ختام الحلقة](docs/images/ended.png)
+![المسارات](docs/images/tracks.png)
 ![البحث في كلام الحلقات](docs/images/speech.png)
 ![المشغّل المصغّر](docs/images/mini.png)
 
