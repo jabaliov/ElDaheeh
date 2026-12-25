@@ -30,15 +30,21 @@ export async function saveSettings(p: Partial<Settings>) { if (state.settings) s
 export async function boot(onOpen: (id: string, at: number) => void) {
   set({ settings: await api<Settings>('GET', 'settings') });
   await Promise.all([refresh(), refreshStatus(), refreshJourney()]);
-  const es = new EventSource('/api/events');
-  let lost = false;
-  es.onopen = () => { if (lost) { lost = false; void refresh(); } };
-  es.onerror = () => { lost = true; };
-  es.onmessage = async m => {
-    const { type, data } = JSON.parse(m.data);
+  const handle = async (raw: string, leader: boolean) => {
+    const { type, data } = JSON.parse(raw);
     if (type === 'episode') { swap(await api<Episode>('GET', `episodes/${data.id}`)); void refreshStatus(); }
     else if (type === 'synced') { await refresh(); void refreshStatus(); }
     else if (type === 'status') void refreshStatus();
-    else if (type === 'open') onOpen(data.id, data.at);
+    else if (type === 'open' && leader) onOpen(data.id, data.at);
   };
+  // المتصفح يسمح بستة اتصالات للموقع الواحد. نافذة وحدة تستقبل الأحداث وتوزّعها على الباقي، وإذا انقفلت تستلم غيرها.
+  const bus = new BroadcastChannel('hamish');
+  bus.onmessage = m => void handle(m.data, false);
+  void navigator.locks.request('hamish-events', () => new Promise<never>(() => {
+    const es = new EventSource('/api/events');
+    let lost = false;
+    es.onopen = () => { if (lost) { lost = false; void refresh(); } };
+    es.onerror = () => { lost = true; };
+    es.onmessage = m => { bus.postMessage(m.data); void handle(m.data, true); };
+  }));
 }
