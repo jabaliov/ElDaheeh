@@ -25,6 +25,13 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: ./gradlew --no-daemon assembleDebug
         working-directory: android-tv
+      - name: Sign a release build with a throwaway key
+        working-directory: android-tv
+        run: |
+          bash make-keystore.sh "$RUNNER_TEMP/key" >/dev/null
+          export HAMISH_KEYSTORE="$RUNNER_TEMP/key/hamish.p12" HAMISH_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/key/HAMISH_KEYSTORE_PASSWORD.txt")"
+          ./gradlew --no-daemon assembleRelease
+          bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat "$RUNNER_TEMP/key/fingerprint.txt")"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -1,6 +1,7 @@
 name: release
 on:
   release: { types: [published] }
+  workflow_dispatch: # تجربة البناء والتوقيع بدون نشر
 permissions: { contents: write }
 jobs:
   desktop:
@@ -33,12 +34,17 @@ jobs:
           KEYSTORE_B64: ${{ secrets.HAMISH_KEYSTORE_B64 }}
           HAMISH_KEYSTORE_PASSWORD: ${{ secrets.HAMISH_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/k.jks"; export HAMISH_KEYSTORE="$RUNNER_TEMP/k.jks"; fi
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$HAMISH_KEYSTORE_PASSWORD" ]; then echo "::error::أضف سرّي HAMISH_KEYSTORE_B64 و HAMISH_KEYSTORE_PASSWORD أولاً"; exit 1; fi
+          printf %s "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/k.p12"
+          HAMISH_KEYSTORE_PASSWORD="$(printf %s "$HAMISH_KEYSTORE_PASSWORD" | tr -d '[:space:]')"; echo "::add-mask::$HAMISH_KEYSTORE_PASSWORD"
+          export HAMISH_KEYSTORE_PASSWORD HAMISH_KEYSTORE="$RUNNER_TEMP/k.p12"
           ./gradlew --no-daemon assembleRelease
+          bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat signing-fingerprint.txt)"
           cp app/build/outputs/apk/release/app-release.apk "../Hamish-${GITHUB_REF_NAME#v}-AndroidTV.apk"
       - uses: actions/upload-artifact@v4
         with: { name: tv, path: 'Hamish-*.apk' }
   publish:
+    if: github.event_name == 'release'
     needs: [desktop, tv]
     runs-on: ubuntu-latest
     steps:

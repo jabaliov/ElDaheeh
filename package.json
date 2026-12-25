@@ -1,6 +1,6 @@
 {
   "name": "hamish",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "هامش: مكتبة مفتوحة المصدر لحلقات الدحيح على يوتيوب. An unofficial, open-source library for El-Daheeh episodes.",
   "license": "MIT",
   "type": "module",

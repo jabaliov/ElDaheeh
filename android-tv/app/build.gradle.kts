@@ -21,6 +21,7 @@ android {
     val store = System.getenv("HAMISH_KEYSTORE")
     if (store != null) signingConfigs.create("release") {
         storeFile = file(store)
+        storeType = "PKCS12"
         storePassword = System.getenv("HAMISH_KEYSTORE_PASSWORD")
         keyAlias = "hamish"
         keyPassword = System.getenv("HAMISH_KEYSTORE_PASSWORD")
