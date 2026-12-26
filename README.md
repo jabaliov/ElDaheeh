@@ -40,7 +40,7 @@
 | ماك (Intel) | `macOS-Intel.zip` | نفس الشي |
 | ويندوز | `Windows-x64.zip` | فك الضغط وافتح `ElDaheeh.vbs` |
 | لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./eldaheeh` |
-| Android TV | `AndroidTV.apk`، وحالياً من [إصدار 1.0.0](https://github.com/jabaliov/ElDaheeh/releases/tag/v1.0.0) | ثبّته من أي تطبيق يفتح ملفات APK |
+| Android TV | `AndroidTV.apk` | في تطبيق Downloader اكتب الرقم `6196700` (نسخة 1.2.0)، أو ثبّته من أي تطبيق يفتح ملفات APK |
 
 **أول مرة على ماك:** التطبيق غير موثّق من أبل، فيمنعه النظام. افتح إعدادات النظام، ثم الخصوصية والأمان، واضغط «فتح على أي حال».
 
