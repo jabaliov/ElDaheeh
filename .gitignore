@@ -10,3 +10,5 @@ android-tv/local.properties
 *.jks
 *.keystore
 ELDAHEEH_KEYSTORE*
+android-tv/update-test/
+android-tv/smoke/

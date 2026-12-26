@@ -62,6 +62,7 @@ export interface Status {
   queueError: string;
   tv: { url: string; code: string } | null;
   mcp: { command: string; args: string[] };
+  update: { version: string; state: 'ready' | 'installing' | 'manual'; error: string } | null;
 }
 
 export const SOURCES: Record<SourceId, string> = {

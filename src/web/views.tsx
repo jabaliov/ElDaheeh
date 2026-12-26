@@ -3,11 +3,11 @@ import { CATEGORIES, normalizeArabic } from '../shared/categories.ts';
 import { SOURCES, type Episode, type Hit, type Note, type Settings } from '../shared/types.ts';
 import { api, clock, count, EPISODES } from './api.ts';
 import { cat, go, Grid } from './cards.tsx';
-import { Empty } from './home.tsx';
+import { Empty, UpdateButton } from './home.tsx';
 import { Icon } from './icons.tsx';
 import { Picker, Toggle } from './ui.tsx';
 import { GoalPicker } from './welcome.tsx';
-import { attempt, refresh, refreshStatus, saveSettings, toast, useStore } from './store.ts';
+import { attempt, getState, refresh, refreshStatus, saveSettings, toast, useStore } from './store.ts';
 
 const full = (l: Episode[]) => l.filter(e => e.kind === 'episode');
 
@@ -158,6 +158,10 @@ export function SettingsView() {
       <h2>المظهر</h2>
       <div className="set"><span className="set-text"><b>الشكل</b></span><Picker label="الشكل" value={settings.theme} onChange={v => saveSettings({ theme: v as Settings['theme'] })} options={[['auto', 'حسب الجهاز'], ['paper', 'ورقة'], ['board', 'سبورة']]} /></div>
       <Flag k="hideThumbnails" title="أغلفة نصية بدل الصور">يعرض العنوان بخط كبير، وما يحمّل صور يوتيوب.</Flag>
+
+      <h2>التطبيق</h2>
+      <div className="set"><span className="set-text"><b>{status.update ? `نزلت نسخة ${status.update.version}` : `نسختك ${status.version}`}</b><small>{status.update?.error || (status.update ? `نسختك الحالية ${status.version}.` : 'يتأكد من التحديثات لحاله، وما يثبّت شي إلا بموافقتك.')}</small></span>
+        {status.update ? <UpdateButton /> : <button className="btn" disabled={!!busy} onClick={() => run('update', async () => { await api('POST', 'update', { check: true }); await refreshStatus(); if (!getState().status?.update) toast('عندك آخر نسخة.'); })}>{busy === 'update' ? 'يتأكد' : 'تأكد الآن'}</button>}</div>
 
       <h2>النسخ الاحتياطي</h2>
       <div className="set"><span className="set-text"><b>المفضلة والملاحظات والتصنيفات</b><small>ملف واحد تقدر تنقله لجهاز ثاني.</small></span>

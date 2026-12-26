@@ -1,5 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { randomInt, timingSafeEqual } from 'node:crypto';
 import { CATEGORIES } from '../shared/categories.ts';
@@ -8,6 +9,7 @@ import { Store } from './db.ts';
 import { readCatalog, sync } from './feeds.ts';
 import { parseCaptions, SubtitleTool, toFormat, langName } from './subtitles.ts';
 import { lanAddress, notify, openWindow, setAutostart } from './system.ts';
+import { failed, install, latest, newer, type Release } from './update.ts';
 
 declare const __VERSION__: string;
 export const PORT = Number(process.env.ELDAHEEH_PORT ?? 4747);
@@ -29,6 +31,9 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
   let queueError = '';
   let working = false;
   let tvServer: http.Server | null = null;
+  let release: Release | null = null;
+  let updating = false;
+  let updateError = '';
 
   const bundled = fs.readFileSync(opts.catalogFile, 'utf8');
   const stamp = String(bundled.length) + VERSION;
@@ -45,7 +50,39 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
       transcriptCount: store.transcriptCount(), queue: queue.length + +working, queueError,
       tv: tvServer ? { url: `${lanAddress()}:${TV_PORT}`, code: tvCode() } : null,
       mcp: { command: opts.node, args: [opts.script, 'mcp'] },
+      update: release && { version: release.version, state: updating ? 'installing' : canInstall(release) ? 'ready' : 'manual', error: updateError },
     };
+  }
+
+  // نسخة تحتاج Node أحدث، أو جربناها وما اشتغلت: تتحمّل كاملة من صفحة الإصدار
+  const canInstall = (r: Release) => r.node <= Number(process.versions.node.split('.')[0]) && !failed(opts.dir, r.version);
+
+  async function checkUpdate() {
+    const r = await latest();
+    release = r && newer(r.version, VERSION) ? r : null;
+    if (release && store.kv('updateSeen') !== release.version) {
+      store.setKv('updateSeen', release.version);
+      if (store.settings().notifications) notify('نزلت نسخة جديدة من تطبيق الدحيح', `نسخة ${release.version}. افتح التطبيق واضغط «حدّث الآن».`);
+    }
+    emit('status');
+  }
+
+  async function applyUpdate() {
+    if (!release || updating) return;
+    if (!canInstall(release)) throw new HttpError(409, 'هذه النسخة تتحمّل كاملة من صفحة الإصدار.');
+    updating = true; updateError = ''; emit('status');
+    try { await install(opts.dir, release); } catch (e) {
+      updating = false; updateError = e instanceof TypeError ? 'انقطع الاتصال أثناء التحميل. جرّب مرة ثانية.' : (e as Error).message;
+      emit('status');
+      throw new HttpError(502, updateError);
+    }
+    // النسخة الجديدة توقف هذه وتاخذ مكانها
+    spawn(opts.node, [opts.script, '--background'], { detached: true, stdio: 'ignore' }).unref();
+    const until = Date.now() + 30000, target = release.version;
+    const watch = setInterval(() => {
+      if (!failed(opts.dir, target) && Date.now() < until) return;
+      clearInterval(watch); updating = false; updateError = 'ما اشتغلت النسخة الجديدة، فبقينا على الحالية.'; emit('status');
+    }, 500).unref();
   }
 
   async function runSync() {
@@ -217,6 +254,10 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
         return json(res, 200, status());
       }
       case 'POST sync': return json(res, 200, { added: await runSync(), error: store.kv('syncError') });
+      case 'POST update':
+        if ((await body(req)).check) await checkUpdate().catch(() => { throw new HttpError(502, 'ما قدرنا نتحقق من التحديثات. تأكد من الإنترنت.'); });
+        else await applyUpdate();
+        return json(res, 200, status());
       case 'GET journey': return json(res, 200, store.journey());
       case 'GET status': return json(res, 200, status());
       case 'GET settings': return json(res, 200, store.settings());
@@ -274,6 +315,9 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
       if (!process.env.ELDAHEEH_OFFLINE) {
         void runSync();
         setInterval(() => void runSync(), 30 * 60e3).unref();
+        const check = () => void checkUpdate().catch(() => { /* نجرب المرة الجاية */ });
+        check();
+        setInterval(check, 6 * 3600e3).unref();
       }
       setInterval(() => { for (const c of clients) c.write(': ping\n\n'); }, 25000).unref();
     },

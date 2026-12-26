@@ -52,8 +52,10 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
     var host by mutableStateOf(prefs.getString("host", "") ?: ""); private set
     var code by mutableStateOf(prefs.getString("code", "") ?: ""); private set
     var linked by mutableStateOf(false); private set
+    val updater = Updater(app, viewModelScope)
 
     init {
+        updater.check()
         viewModelScope.launch {
             episodes = withContext(Dispatchers.IO) { merge(readCatalog(), savedState()) }
             val fresh = withContext(Dispatchers.IO) { FEEDS.flatMap { (s, p, only) -> runCatching { feed(s, p, only) }.getOrDefault(emptyList()) } }

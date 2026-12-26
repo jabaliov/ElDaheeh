@@ -1,6 +1,6 @@
 {
   "name": "eldaheeh",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "الدحيح: مكتبة غير رسمية ومفتوحة المصدر لحلقات برنامج الدحيح. ElDaheeh, an unofficial open-source library for the show's episodes.",
   "license": "MIT",
   "type": "module",

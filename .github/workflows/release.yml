@@ -4,69 +4,87 @@ on:
   workflow_dispatch:
     inputs:
       tag: { description: 'إصدار منشور تُرفع له الملفات، مثل v1.1.0. اتركه فاضياً للتجربة بدون رفع', required: false }
-      tv_only: { description: 'ابنِ نسخة التلفزيون فقط وأضفها للإصدار', type: boolean, default: false }
+      quick_only: { description: 'نسخة التلفزيون وملف التحديث فقط', type: boolean, default: false }
 permissions: { contents: write }
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
+  UPLOAD: ${{ github.event_name == 'release' || inputs.tag != '' }}
+  GH_TOKEN: ${{ github.token }}
+defaults: { run: { shell: bash } }
 jobs:
-  desktop:
-    if: ${{ !inputs.tv_only }}
-    strategy:
-      matrix:
-        include:
-          - { os: macos-latest, platform: darwin, arch: arm64 }
-          - { os: macos-latest, platform: darwin, arch: x64 }
-          - { os: ubuntu-latest, platform: win32, arch: x64 }
-          - { os: ubuntu-latest, platform: linux, arch: x64 }
-          - { os: ubuntu-latest, platform: linux, arch: arm64 }
-    runs-on: ${{ matrix.os }}
+  # الأهم أول: التلفزيون وملف التحديث، وما ينتظرون خوادم ماك
+  quick:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with: { ref: '${{ inputs.tag || github.ref }}' }
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - run: npm ci && npm run build && npm test
-      - run: npm run package -- ${{ matrix.platform }} ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v4
-        with: { name: 'desktop-${{ matrix.platform }}-${{ matrix.arch }}', path: 'release/ElDaheeh-*.*z*', if-no-files-found: error }
-  tv:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with: { ref: '${{ inputs.tag || github.ref }}' }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - name: The tag must match the version in package.json
+        if: env.UPLOAD == 'true'
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci && npm run build && npm test
       - name: Build signed APK
         working-directory: android-tv
         env:
           KEYSTORE_B64: ${{ secrets.ELDAHEEH_KEYSTORE_B64 }}
           ELDAHEEH_KEYSTORE_PASSWORD: ${{ secrets.ELDAHEEH_KEYSTORE_PASSWORD }}
         run: |
+          mkdir -p ../release
           if [ -z "$KEYSTORE_B64" ] || [ -z "$ELDAHEEH_KEYSTORE_PASSWORD" ]; then echo "::warning::نسخة التلفزيون ما انبنت: أضف سرّي ELDAHEEH_KEYSTORE_B64 و ELDAHEEH_KEYSTORE_PASSWORD ثم أعد التشغيل"; exit 0; fi
           printf %s "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/k.p12"
           ELDAHEEH_KEYSTORE_PASSWORD="$(printf %s "$ELDAHEEH_KEYSTORE_PASSWORD" | tr -d '[:space:]')"; echo "::add-mask::$ELDAHEEH_KEYSTORE_PASSWORD"
           export ELDAHEEH_KEYSTORE_PASSWORD ELDAHEEH_KEYSTORE="$RUNNER_TEMP/k.p12"
           ./gradlew --no-daemon assembleRelease
           bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat signing-fingerprint.txt)"
-          cp app/build/outputs/apk/release/app-release.apk "../ElDaheeh-${TAG#v}-AndroidTV.apk"
-          # اسم ثابت، عشان رابط releases/latest ورقم Downloader يفتحون آخر نسخة دايماً
-          cp app/build/outputs/apk/release/app-release.apk ../ElDaheeh-AndroidTV.apk
+          cp app/build/outputs/apk/release/app-release.apk "../release/ElDaheeh-$(node -p 'require("../package.json").version')-AndroidTV.apk"
+      - run: node tools/release-feed.mjs $(ls release/*-AndroidTV.apk 2>/dev/null)
+      - name: Publish, with latest.json last so nobody sees an update before its files
+        run: |
+          cd release
+          # اسم ثابت، عشان رقم Downloader يفتح آخر نسخة دايماً
+          for f in *-AndroidTV.apk; do [ -f "$f" ] && cp "$f" ElDaheeh-AndroidTV.apk; done
+          ls -la
+          [ "$UPLOAD" = true ] || exit 0
+          gh release upload "$TAG" ElDaheeh-* --clobber
+          gh release upload "$TAG" latest.json --clobber
       - uses: actions/upload-artifact@v4
-        with: { name: tv, path: 'ElDaheeh-*.apk', if-no-files-found: ignore }
-  publish:
-    if: ${{ !cancelled() && !failure() && (github.event_name == 'release' || inputs.tag != '') }}
-    needs: [desktop, tv]
-    runs-on: ubuntu-latest
+        with: { name: files-quick, path: 'release/ElDaheeh-*' }
+  desktop:
+    if: ${{ !inputs.quick_only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: win32, archs: x64 }
+          - { os: ubuntu-latest, platform: linux, archs: x64 arm64 }
+          - { os: macos-latest, platform: darwin, archs: arm64 x64 }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
         with: { ref: '${{ inputs.tag || github.ref }}' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build
+      - run: for a in ${{ matrix.archs }}; do npm run package -- ${{ matrix.platform }} $a; done
+      - if: env.UPLOAD == 'true'
+        run: gh release upload "$TAG" release/ElDaheeh-*.*z* --clobber
+      - uses: actions/upload-artifact@v4
+        with: { name: 'files-${{ matrix.platform }}', path: 'release/ElDaheeh-*.*z*', if-no-files-found: error }
+  checksums:
+    if: ${{ !cancelled() && (github.event_name == 'release' || inputs.tag != '') }}
+    needs: [quick, desktop]
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/download-artifact@v5
-        with: { path: files, merge-multiple: true }
-      - run: |
-          cd files && find . -mindepth 2 -type f -exec mv {} . \; ; ls ElDaheeh-*
+        with: { path: files, merge-multiple: true, pattern: 'files-*' }
+      - env: { GH_REPO: '${{ github.repository }}' }
+        run: |
+          cd files && ls ElDaheeh-*
           # نبقي بصمات الملفات اللي ما انبنت في هذا التشغيل
           gh release download "$TAG" -p SHA256SUMS.txt -O old.txt || touch old.txt
           sha256sum ElDaheeh-* > new.txt
           awk 'NR==FNR { seen[$2]=1; print; next } !($2 in seen)' new.txt old.txt | sort -k2 > SHA256SUMS.txt; cat SHA256SUMS.txt
-          gh release upload "$TAG" ElDaheeh-* SHA256SUMS.txt --clobber
-        env: { GH_TOKEN: '${{ github.token }}' }
+          gh release upload "$TAG" SHA256SUMS.txt --clobber

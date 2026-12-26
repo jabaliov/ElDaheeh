@@ -27,6 +27,20 @@ export async function patch(id: string, { spent, finished, ...p }: Patch) {
 }
 export async function saveSettings(p: Partial<Settings>) { if (state.settings) set({ settings: { ...state.settings, ...p } }); const s = await attempt(api<Settings>('PATCH', 'settings', p)); if (s) set({ settings: s }); void refreshStatus(); }
 
+/** يثبّت التحديث، وينتظر النسخة الجديدة تشتغل، ويحدّث الصفحة */
+export async function update() {
+  const want = state.status?.update?.version;
+  if (!want || state.status?.update?.state !== 'ready') return;
+  set({ status: { ...state.status, update: { version: want, state: 'installing', error: '' } } });
+  if (!await attempt(api('POST', 'update'))) return void refreshStatus().catch(() => {});
+}
+/** أي نافذة مفتوحة تنتقل للنسخة الجديدة لحالها بعد التحديث */
+async function followUpdate() {
+  const was = state.status?.version;
+  const now = await api<{ version: string }>('GET', 'ping').catch(() => null);
+  if (now && was && now.version !== was) location.reload();
+}
+
 export async function boot(onOpen: (id: string, at: number) => void) {
   set({ settings: await api<Settings>('GET', 'settings') });
   await Promise.all([refresh(), refreshStatus(), refreshJourney()]);
@@ -35,6 +49,7 @@ export async function boot(onOpen: (id: string, at: number) => void) {
     if (type === 'episode') { swap(await api<Episode>('GET', `episodes/${data.id}`)); void refreshStatus(); }
     else if (type === 'synced') { await refresh(); void refreshStatus(); }
     else if (type === 'status') void refreshStatus();
+    else if (type === 'back') void followUpdate();
     else if (type === 'open' && leader) onOpen(data.id, data.at);
   };
   // المتصفح يسمح بستة اتصالات للموقع الواحد. نافذة وحدة تستقبل الأحداث وتوزّعها على الباقي، وإذا انقفلت تستلم غيرها.
@@ -43,7 +58,7 @@ export async function boot(onOpen: (id: string, at: number) => void) {
   void navigator.locks.request('eldaheeh-events', () => new Promise<never>(() => {
     const es = new EventSource('/api/events');
     let lost = false;
-    es.onopen = () => { if (lost) { lost = false; void refresh(); } };
+    es.onopen = () => { if (lost) { lost = false; bus.postMessage('{"type":"back"}'); void followUpdate(); void refresh(); } };
     es.onerror = () => { lost = true; };
     es.onmessage = m => { bus.postMessage(m.data); void handle(m.data, true); };
   }));

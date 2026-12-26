@@ -23,8 +23,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - run: ./gradlew --no-daemon assembleDebug
-        working-directory: android-tv
+      - run: android-tv/build-debug.sh
       - name: Sign a release build with a throwaway key
         working-directory: android-tv
         run: |

@@ -6,8 +6,8 @@ import path from 'node:path';
 export const OLD = 'hamish';
 const OLD_TITLE = 'Hamish';
 
-export async function stopOld(origin: string) {
-  await fetch(`${origin}/api/quit`, { method: 'POST', headers: { [`x-${OLD}`]: '1' } }).catch(() => {});
+export async function stopOld(origin: string, name = OLD) {
+  await fetch(`${origin}/api/quit`, { method: 'POST', headers: { [`x-${name}`]: '1' } }).catch(() => {});
   for (let i = 0; i < 40; i++) {
     if (!(await fetch(`${origin}/api/ping`, { signal: AbortSignal.timeout(500) }).then(() => true, () => false))) return;
     await new Promise(r => setTimeout(r, 150));

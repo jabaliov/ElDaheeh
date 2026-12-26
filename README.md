@@ -6,7 +6,7 @@
 
 تطبيق غير رسمي ومفتوح المصدر، من معجب لمعجبين. يجمع حلقات برنامج الدحيح المنشورة على يوتيوب من ثلاث قنوات، ويخليك تكتب ملاحظاتك عند أي دقيقة.
 
-[**للتلفزيون: رقم Downloader ‏6196700**](#tv) · [**للكمبيوتر**](https://github.com/jabaliov/ElDaheeh/releases/latest) · [English](#english)
+[**للتلفزيون: رقم Downloader ‏7361145**](#tv) · [**للكمبيوتر**](https://github.com/jabaliov/ElDaheeh/releases/latest) · [English](#english)
 
 > مشروع معجبين مستقل. لا يتبع برنامج الدحيح ولا أحمد الغندور ولا يوتيوب ولا القنوات الناشرة. الفيديوهات تشتغل من مشغّل يوتيوب الرسمي، والتطبيق ما ينسخها ولا يحمّلها ولا يخفي إعلاناتها.
 
@@ -14,18 +14,18 @@
 
 ## ثبّته على التلفزيون في دقيقتين
 
-> ### رقم Downloader: `6196700`
+> ### رقم Downloader: `7361145`
 
 1. من متجر التلفزيون ثبّت تطبيق **Downloader by AFTVnews**.
 2. من إعدادات التلفزيون اسمح له بتثبيت التطبيقات: **Install unknown apps** أو **Unknown sources**، ثم فعّل Downloader.
-3. افتح Downloader، واكتب `6196700` واضغط **Go**.
+3. افتح Downloader، واكتب `7361145` واضغط **Go**.
 4. انتظر صفحة التحويل القصيرة، وبعد التحميل اضغط **Install** ثم **Open**.
 
 لازم يكون تطبيق يوتيوب موجود على التلفزيون، لأن الحلقات تفتح فيه. ويشتغل على Android TV وGoogle TV من إصدار أندرويد 6 وأحدث. جرّبناه على محاكي، فإذا واجهتك مشكلة على تلفزيونك [قل لنا](https://github.com/jabaliov/ElDaheeh/issues).
 
 **بدون Downloader:** حمّل ملف `AndroidTV.apk` من [صفحة الإصدارات](https://github.com/jabaliov/ElDaheeh/releases/latest)، وانقله بفلاش أو أي تطبيق نقل ملفات، وافتحه على التلفزيون.
 
-**التحديث:** ثبّت النسخة الجديدة فوق القديمة مباشرة. إذا عندك 1.0.0، احذفها بعد ما تثبّت الجديدة، لأنها تبقى كتطبيق منفصل.
+**التحديث:** من 1.3.0 وبعدها يقول لك التطبيق إذا نزلت نسخة جديدة، وتثبّتها من داخله بضغطة. النسخ الأقدم حدّثها مرة أخيرة بنفس الرقم، بدون حذف. إذا عندك 1.0.0، احذفها لأنها تبقى كتطبيق منفصل.
 
 ![الدحيح على التلفزيون](docs/images/tv-home.png)
 
@@ -41,6 +41,8 @@
 | لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./eldaheeh` |
 
 **أول مرة على ماك:** التطبيق غير موثّق من أبل، فيمنعه النظام. افتح إعدادات النظام، ثم الخصوصية والأمان، واضغط «فتح على أي حال».
+
+**التحديث:** من 1.3.0 وبعدها تطلع لك «نزلت نسخة جديدة» في الرئيسية. اضغط «حدّث الآن» ويحدّث نفسه ويرجع يفتح، وبياناتك تبقى. وما يثبّت شي بدون موافقتك.
 
 ## وش يسوي
 
@@ -88,7 +90,7 @@
 
 ## خصوصيتك
 
-كل بياناتك في ملف على جهازك، وما فيه حساب ولا تتبع. التطبيق يتصل بيوتيوب للفيديوهات والصور والجديد، وبـ GitHub لتحديث الفهرس. الربط مع التلفزيون مقفل إلى أن تشغّله، ويحتاج رمزاً، ويمر بدون تشفير داخل شبكتك، فلا تشغّله على شبكة عامة.
+كل بياناتك في ملف على جهازك، وما فيه حساب ولا تتبع. التطبيق يتصل بيوتيوب للفيديوهات والصور والجديد، وبـ GitHub لتحديث الفهرس والتأكد من النسخ الجديدة. الربط مع التلفزيون مقفل إلى أن تشغّله، ويحتاج رمزاً، ويمر بدون تشفير داخل شبكتك، فلا تشغّله على شبكة عامة.
 
 ## للمطورين
 
@@ -121,7 +123,7 @@ npm test
 
 **ElDaheeh** is an unofficial, fan-made, open-source desktop and Android TV library for the Arabic science and culture show of the same name on YouTube. It gathers 690 full episodes from three channels, checks for new ones every 30 minutes, tracks what you have watched, and lets you pin notes to a timestamp. You can search inside transcripts and connect any MCP-capable assistant to find a topic and open the exact second.
 
-**Install on Android TV or Google TV:** install *Downloader by AFTVnews* from the TV's app store, allow it to install unknown apps in the TV settings, enter code `6196700`, then choose Install. Episodes open in the official YouTube app. **On a computer:** get the file for your system from the [latest release](https://github.com/jabaliov/ElDaheeh/releases/latest).
+**Install on Android TV or Google TV:** install *Downloader by AFTVnews* from the TV's app store, allow it to install unknown apps in the TV settings, enter code `7361145`, then choose Install. Episodes open in the official YouTube app. The code always gives the latest version. **On a computer:** get the file for your system from the [latest release](https://github.com/jabaliov/ElDaheeh/releases/latest). From 1.3.0, both apps tell you about a new version and install it when you agree.
 
 On a computer, videos play in YouTube's own embedded player. The app does not download videos or block ads. It opens as an app window in your existing browser, so your YouTube sign-in and Premium membership should apply as usual. Subtitle downloads rely on yt-dlp, a separate tool you choose to install. Check YouTube's terms before using it.
 

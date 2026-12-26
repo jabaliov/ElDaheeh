@@ -4,7 +4,7 @@ import { SOURCES, type Episode, type Journey } from '../shared/types.ts';
 import { count, EPISODES } from './api.ts';
 import { cat, EpisodeRow, go, left, minutes, Row, Thumb, TrackCard, useTracks, watchHref } from './cards.tsx';
 import { Icon } from './icons.tsx';
-import { attempt, saveSettings, toast, useStore } from './store.ts';
+import { attempt, saveSettings, toast, update, useStore } from './store.ts';
 import { Praise, Tick } from './ui.tsx';
 
 export const Empty = ({ title, children }: { title: string; children: React.ReactNode }) => <div className="empty"><h2>{title}</h2><p>{children}</p></div>;
@@ -17,6 +17,23 @@ function pickOfDay(all: Episode[], interests: string[]): Episode | undefined {
   const l = liked.length ? liked : pool;
   const d = new Date();
   return l[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % (l.length || 1)];
+}
+
+export const releasePage = (v: string) => `https://github.com/jabaliov/ElDaheeh/releases/tag/v${v}`;
+export function UpdateButton() {
+  const u = useStore().status?.update;
+  if (!u) return null;
+  if (u.state === 'manual') return <a className="btn main" href={releasePage(u.version)} target="_blank" rel="noreferrer">حمّلها</a>;
+  return <button className="btn main" data-nav disabled={u.state === 'installing'} onClick={() => void update()}>{u.state === 'installing' ? 'يحدّث، لحظات' : 'حدّث الآن'}</button>;
+}
+function Update() {
+  const { status, settings } = useStore();
+  const u = status?.update;
+  if (!u || !settings || (u.state !== 'installing' && settings.dismissed.includes(`update-${u.version}`))) return null;
+  return (
+    <aside className="tip" role="status"><p><b>نزلت نسخة {u.version}.</b> {u.error || (u.state === 'manual' ? 'هذه تتحمّل كاملة وتنحط مكان القديمة.' : 'تتثبّت بضغطة ويرجع التطبيق لحاله. مفضلتك وملاحظاتك تبقى.')}</p>
+      <span className="acts"><UpdateButton />{u.state !== 'installing' && <button className="btn quiet" onClick={() => saveSettings({ dismissed: [...settings.dismissed, `update-${u.version}`] })}>بعدين</button>}</span></aside>
+  );
 }
 
 export function Home() {
@@ -33,6 +50,7 @@ export function Home() {
   const shelf = [...tracks].sort((a, b) => rank(b) - rank(a));
   return (
     <>
+      <Update />
       <section className="lead">
         <a className="lead-thumb" href={watchHref(lead)} tabIndex={-1} aria-hidden="true"><Thumb e={lead} big /></a>
         <div className="lead-text">

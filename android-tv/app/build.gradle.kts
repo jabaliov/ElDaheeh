@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersion = (JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<*, *>)["version"] as String
+val appVersion = (JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<*, *>)["version"].toString().let { System.getenv("ELDAHEEH_TV_VERSION") ?: it }
 
 android {
     namespace = "io.github.jabaliov.eldaheeh.tv"
@@ -32,6 +32,7 @@ android {
         signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
     }
     buildFeatures.compose = true
+    buildFeatures.buildConfig = true
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions.jvmTarget = "17"
     // نفس فهرس نسخة الكمبيوتر

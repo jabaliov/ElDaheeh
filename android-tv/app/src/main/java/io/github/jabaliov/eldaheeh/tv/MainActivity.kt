@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.tv.material3.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -63,12 +63,15 @@ private val Alexandria = FontFamily(Font(R.font.alexandria_regular), Font(R.font
 private var textCovers = false
 
 class MainActivity : ComponentActivity() {
+    private val model: LibraryModel by viewModels()
+    override fun onResume() { super.onResume(); model.updater.resumed(this) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         textCovers = intent.getBooleanExtra("text_covers", false)
+        if (BuildConfig.DEBUG) intent.getStringExtra("update_feed")?.let { Updater.feed = it }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Yellow, onPrimary = Board, surface = Board, onSurface = Chalk, background = Board, onBackground = Chalk)) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalContentColor provides Chalk, LocalTextStyle provides TextStyle(fontFamily = Alexandria)) { App() }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalContentColor provides Chalk, LocalTextStyle provides TextStyle(fontFamily = Alexandria)) { App(model) }
             }
         }
     }
@@ -77,11 +80,14 @@ class MainActivity : ComponentActivity() {
 private enum class Page(val label: String) { Home("الرئيسية"), Tracks("مسارات"), Favorites("المفضلة"), Search("البحث"), Link("ربط الكمبيوتر") }
 
 @Composable
-private fun App(model: LibraryModel = viewModel()) {
+private fun App(model: LibraryModel) {
     var page by remember { mutableStateOf(Page.Home) }
     var open by remember { mutableStateOf<String?>(null) }
     var track by remember { mutableStateOf<Track?>(null) }
     val episode = model.episodes.find { it.id == open }
+    val up = model.updater
+    // ما نقاطع حلقة مفتوحة أو تصفّح
+    if (up.showing && open == null && track == null) return UpdatePage(up)
     BackHandler(enabled = open != null || track != null || page != Page.Home) { if (open != null) open = null else if (track != null) track = null else page = Page.Home }
 
     Row(Modifier.fillMaxSize().background(Board)) {
@@ -99,6 +105,10 @@ private fun App(model: LibraryModel = viewModel()) {
                     colors = ClickableSurfaceDefaults.colors(containerColor = if (page == p) Sheet else Color.Transparent, contentColor = if (page == p) Chalk else Soft, focusedContainerColor = Yellow, focusedContentColor = Board),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
                 ) { Text(p.label, Modifier.padding(horizontal = 12.dp, vertical = 9.dp), fontSize = 16.sp) }
+            }
+            up.release?.let { r ->
+                Spacer(Modifier.weight(1f))
+                Action("حدّث إلى ${r.version}", Modifier.fillMaxWidth().padding(bottom = 28.dp), 0) { open = null; track = null; up.open() }
             }
         }
         // خط الهامش المزدوج
@@ -119,6 +129,35 @@ private fun App(model: LibraryModel = viewModel()) {
             if (model.message.isNotEmpty()) {
                 LaunchedEffect(model.message) { delay(6000); model.message = "" }
                 Text(model.message, Modifier.align(Alignment.BottomStart).padding(28.dp).background(Chalk, RoundedCornerShape(6.dp)).padding(horizontal = 18.dp, vertical = 10.dp), color = Board, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatePage(up: Updater) {
+    val ctx = LocalContext.current
+    val r = up.release ?: return
+    val focus = remember { FocusRequester() }
+    BackHandler { if (!up.busy) up.later() }
+    LaunchedEffect(up.busy) { if (!up.busy) runCatching { focus.requestFocus() } }
+    Row(Modifier.fillMaxSize().background(Board).padding(horizontal = 72.dp), horizontalArrangement = Arrangement.spacedBy(48.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(190.dp))
+        Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(when (up.phase) { Updater.Phase.Downloading -> "ينزّل ${up.percent}%"; Updater.Phase.Installing -> "يثبّت النسخة الجديدة"; Updater.Phase.Permission -> "باقي إذن واحد"; else -> "نزلت نسخة ${r.version}" }, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 48.sp)
+            Text(
+                when (up.phase) {
+                    Updater.Phase.Downloading -> "خل التطبيق مفتوح لين يخلص."
+                    Updater.Phase.Installing -> "ممكن يقفل التطبيق لحظة. افتحه من جديد وتلقاه محدّث."
+                    Updater.Phase.Permission -> "فعّل «الدحيح» في شاشة الإعدادات، وارجع هنا. نطلبه مرة وحدة فقط."
+                    Updater.Phase.Failed -> up.error
+                    else -> "تتثبّت بضغطة، ومفضلتك واللي شفته تبقى مكانها."
+                }, color = Soft, fontSize = 18.sp, lineHeight = 29.sp,
+            )
+            if (up.phase == Updater.Phase.Downloading) Box(Modifier.fillMaxWidth().height(6.dp).background(Sheet, RoundedCornerShape(3.dp))) { Box(Modifier.fillMaxWidth(up.percent / 100f).fillMaxHeight().background(Yellow, RoundedCornerShape(3.dp))) }
+            if (!up.busy) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Action(when (up.phase) { Updater.Phase.Permission -> "كمّل التحديث"; Updater.Phase.Failed -> "جرّب مرة ثانية"; else -> "حدّث الآن" }, Modifier.focusRequester(focus)) { up.install(ctx) }
+                Action("بعدين", min = 130) { up.later() }
             }
         }
     }
@@ -266,8 +305,8 @@ private fun Details(e: Episode, model: LibraryModel) {
 }
 
 @Composable
-private fun Action(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Surface(
-    onClick = onClick, modifier = modifier.widthIn(min = 230.dp), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
+private fun Action(label: String, modifier: Modifier = Modifier, min: Int = 230, onClick: () -> Unit) = Surface(
+    onClick = onClick, modifier = modifier.widthIn(min = min.dp), shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(6.dp)),
     colors = ClickableSurfaceDefaults.colors(containerColor = Sheet, contentColor = Chalk, focusedContainerColor = Yellow, focusedContentColor = Board),
     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
 ) { Text(label, Modifier.padding(horizontal = 18.dp, vertical = 11.dp), fontSize = 16.sp, fontWeight = FontWeight.Medium) }
