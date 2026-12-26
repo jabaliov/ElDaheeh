@@ -9,22 +9,22 @@ plugins {
 val appVersion = (JsonSlurper().parse(rootDir.resolve("../package.json")) as Map<*, *>)["version"] as String
 
 android {
-    namespace = "io.github.jabaliov.hamish.tv"
+    namespace = "io.github.jabaliov.eldaheeh.tv"
     compileSdk = 35
     defaultConfig {
-        applicationId = "io.github.jabaliov.hamish.tv"
+        applicationId = "io.github.jabaliov.eldaheeh.tv"
         minSdk = 23
         targetSdk = 35
         versionName = appVersion
         versionCode = appVersion.split(".").fold(0) { a, p -> a * 100 + p.toInt() }
     }
-    val store = System.getenv("HAMISH_KEYSTORE")
+    val store = System.getenv("ELDAHEEH_KEYSTORE")
     if (store != null) signingConfigs.create("release") {
         storeFile = file(store)
         storeType = "PKCS12"
-        storePassword = System.getenv("HAMISH_KEYSTORE_PASSWORD")
-        keyAlias = "hamish"
-        keyPassword = System.getenv("HAMISH_KEYSTORE_PASSWORD")
+        storePassword = System.getenv("ELDAHEEH_KEYSTORE_PASSWORD")
+        keyAlias = "eldaheeh"
+        keyPassword = System.getenv("ELDAHEEH_KEYSTORE_PASSWORD")
     }
     buildTypes.getByName("release") {
         isMinifyEnabled = true

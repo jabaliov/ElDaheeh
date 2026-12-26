@@ -1,14 +1,14 @@
 <div dir="rtl">
 
-![هامش: كل حلقات الدحيح في مكان واحد](docs/images/hero.png)
+![الدحيح: مكتبة غير رسمية لكل الحلقات](docs/images/hero.png)
 
-# هامش
+# الدحيح (ElDaheeh)
 
-تطبيق عربي مفتوح المصدر يجمع حلقات الدحيح المنشورة على يوتيوب من ثلاث قنوات، ويخليك تكتب ملاحظاتك على هامش كل دقيقة.
+تطبيق غير رسمي ومفتوح المصدر، من معجب لمعجبين. يجمع حلقات برنامج الدحيح المنشورة على يوتيوب من ثلاث قنوات، ويخليك تكتب ملاحظاتك عند أي دقيقة.
 
-[**حمّل آخر إصدار**](https://github.com/jabaliov/hamish/releases/latest) · [English](#english)
+[**حمّل آخر إصدار**](https://github.com/jabaliov/ElDaheeh/releases/latest) · [English](#english)
 
-> مشروع معجبين مستقل. لا يتبع أحمد الغندور ولا يوتيوب ولا القنوات الناشرة. الفيديوهات تشتغل من مشغّل يوتيوب الرسمي، والتطبيق ما ينسخها ولا يحمّلها ولا يخفي إعلاناتها.
+> مشروع معجبين مستقل. لا يتبع برنامج الدحيح ولا أحمد الغندور ولا يوتيوب ولا القنوات الناشرة. الفيديوهات تشتغل من مشغّل يوتيوب الرسمي، والتطبيق ما ينسخها ولا يحمّلها ولا يخفي إعلاناتها.
 
 ## وش يسوي
 
@@ -32,23 +32,23 @@
 
 ## التثبيت
 
-حمّل ملف جهازك من [صفحة الإصدارات](https://github.com/jabaliov/hamish/releases/latest). ما تحتاج تثبّت شي ثاني غير متصفح كروم أو إيدج أو برايف.
+حمّل ملف جهازك من [صفحة الإصدارات](https://github.com/jabaliov/ElDaheeh/releases/latest). ما تحتاج تثبّت شي ثاني غير متصفح كروم أو إيدج أو برايف.
 
 | الجهاز | الملف | التشغيل |
 |---|---|---|
-| ماك (M1 وأحدث) | `macOS-AppleSilicon.zip` | انقل Hamish إلى مجلد التطبيقات وافتحه |
+| ماك (M1 وأحدث) | `macOS-AppleSilicon.zip` | انقل ElDaheeh إلى مجلد التطبيقات وافتحه |
 | ماك (Intel) | `macOS-Intel.zip` | نفس الشي |
-| ويندوز | `Windows-x64.zip` | فك الضغط وافتح `Hamish.vbs` |
-| لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./hamish` |
-| Android TV | `AndroidTV.apk`، وحالياً من [إصدار 1.0.0](https://github.com/jabaliov/hamish/releases/tag/v1.0.0) | ثبّته من أي تطبيق يفتح ملفات APK |
+| ويندوز | `Windows-x64.zip` | فك الضغط وافتح `ElDaheeh.vbs` |
+| لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./eldaheeh` |
+| Android TV | `AndroidTV.apk`، وحالياً من [إصدار 1.0.0](https://github.com/jabaliov/ElDaheeh/releases/tag/v1.0.0) | ثبّته من أي تطبيق يفتح ملفات APK |
 
 **أول مرة على ماك:** التطبيق غير موثّق من أبل، فيمنعه النظام. افتح إعدادات النظام، ثم الخصوصية والأمان، واضغط «فتح على أي حال».
 
-**تحديث نسخة التلفزيون:** من 1.1.0 وبعدها ثبّت الجديدة فوق القديمة مباشرة. إذا عندك 1.0.0، احذفها مرة وحدة قبل التحديث، لأن توقيعها مختلف. اربطها بالكمبيوتر قبل الحذف عشان ترجع مفضلتك.
+**تحديث نسخة التلفزيون:** من 1.2.0 وبعدها ثبّت الجديدة فوق القديمة مباشرة. إذا عندك 1.0.0، احذفها بعد ما تثبّت الجديدة، لأنها بالاسم القديم وتبقى كتطبيق منفصل. اربط الاثنتين بالكمبيوتر عشان تنتقل مفضلتك.
 
 ### بدون إعلانات مع YouTube Premium
 
-هامش يفتح كنافذة في متصفحك، فيستخدم تسجيل دخولك في يوتيوب. إذا كان حسابك مشترك في Premium، المفروض ما تظهر الإعلانات. إذا ظهرت، تأكد أنك داخل بنفس الحساب في المتصفح وأن كوكيز يوتيوب غير محظورة. بدون اشتراك تظهر الإعلانات كالعادة، والتطبيق ما يحجبها.
+التطبيق يفتح كنافذة في متصفحك، فيستخدم تسجيل دخولك في يوتيوب. إذا كان حسابك مشترك في Premium، المفروض ما تظهر الإعلانات. إذا ظهرت، تأكد أنك داخل بنفس الحساب في المتصفح وأن كوكيز يوتيوب غير محظورة. بدون اشتراك تظهر الإعلانات كالعادة، والتطبيق ما يحجبها.
 
 ## ربطه بمساعد ذكي (MCP)
 
@@ -62,13 +62,13 @@
 
 ## نصوص الحلقات وyt-dlp
 
-تنزيل الترجمة من يوتيوب يعتمد على [yt-dlp](https://github.com/yt-dlp/yt-dlp)، وهي أداة مستقلة ما تجي مع هامش، ويثبّتها لك بعد موافقتك من الإعدادات. راجع شروط استخدام يوتيوب وقوانين بلدك قبل استخدامها. وتقدر تستورد ملف SRT أو VTT بدونها.
+تنزيل الترجمة من يوتيوب يعتمد على [yt-dlp](https://github.com/yt-dlp/yt-dlp)، وهي أداة مستقلة ما تجي مع التطبيق، ويثبّتها لك بعد موافقتك من الإعدادات. راجع شروط استخدام يوتيوب وقوانين بلدك قبل استخدامها. وتقدر تستورد ملف SRT أو VTT بدونها.
 
 ## Android TV
 
 ![نسخة التلفزيون](docs/images/tv-browse.png)
 
-تتصفح بالريموت، والحلقة تفتح في تطبيق يوتيوب الرسمي على التلفزيون بحسابك. لربطها بالكمبيوتر، شغّل «الربط مع تطبيق Android TV» من إعدادات هامش، واكتب العنوان والرمز في التلفزيون. لأن الفيديو يشتغل في تطبيق ثاني، علّم الحلقة كمشاهَدة بنفسك.
+تتصفح بالريموت، والحلقة تفتح في تطبيق يوتيوب الرسمي على التلفزيون بحسابك. لربطها بالكمبيوتر، شغّل «الربط مع تطبيق Android TV» من إعدادات التطبيق، واكتب العنوان والرمز في التلفزيون. لأن الفيديو يشتغل في تطبيق ثاني، علّم الحلقة كمشاهَدة بنفسك.
 
 ## خصوصيتك
 
@@ -79,7 +79,7 @@
 يحتاج Node.js 24.
 
 ```sh
-git clone https://github.com/jabaliov/hamish && cd hamish
+git clone https://github.com/jabaliov/ElDaheeh && cd ElDaheeh
 npm ci && npm run build && npm start
 npm test
 ```
@@ -91,7 +91,7 @@ npm test
 
 قبل ما تعدّل الواجهة، اقرأ [نظام التصميم](docs/DESIGN.md).
 
-شفت حلقة في تصنيف غلط؟ [افتح بلاغاً](https://github.com/jabaliov/hamish/issues) أو عدّلها في `data/catalog.json`. التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md).
+شفت حلقة في تصنيف غلط؟ [افتح بلاغاً](https://github.com/jabaliov/ElDaheeh/issues) أو عدّلها في `data/catalog.json`. التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## الرخصة
 
@@ -103,8 +103,8 @@ npm test
 
 ## English
 
-**Hamish** ("margin" in Arabic) is an unofficial, open-source desktop and Android TV library for El-Daheeh, the Arabic science and culture show on YouTube. It gathers 690 full episodes from three channels, checks for new ones every 30 minutes, tracks what you have watched, and lets you pin notes to a timestamp. You can search inside transcripts and connect any MCP-capable assistant to find a topic and open the exact second.
+**ElDaheeh** is an unofficial, fan-made, open-source desktop and Android TV library for the Arabic science and culture show of the same name on YouTube. It gathers 690 full episodes from three channels, checks for new ones every 30 minutes, tracks what you have watched, and lets you pin notes to a timestamp. You can search inside transcripts and connect any MCP-capable assistant to find a topic and open the exact second.
 
-Videos play in YouTube's own embedded player. Hamish does not download videos or block ads. It opens as an app window in your existing browser, so your YouTube sign-in and Premium membership should apply as usual. Subtitle downloads rely on yt-dlp, a separate tool you choose to install. Check YouTube's terms before using it.
+Videos play in YouTube's own embedded player. The app does not download videos or block ads. It opens as an app window in your existing browser, so your YouTube sign-in and Premium membership should apply as usual. Subtitle downloads rely on yt-dlp, a separate tool you choose to install. Check YouTube's terms before using it.
 
-Not affiliated with Ahmed El-Ghandour, YouTube, or the publishing channels. Code is MIT licensed.
+Not affiliated with or endorsed by the show, Ahmed El-Ghandour, YouTube, or the publishing channels. Code is MIT licensed.

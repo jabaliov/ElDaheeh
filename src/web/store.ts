@@ -38,9 +38,9 @@ export async function boot(onOpen: (id: string, at: number) => void) {
     else if (type === 'open' && leader) onOpen(data.id, data.at);
   };
   // المتصفح يسمح بستة اتصالات للموقع الواحد. نافذة وحدة تستقبل الأحداث وتوزّعها على الباقي، وإذا انقفلت تستلم غيرها.
-  const bus = new BroadcastChannel('hamish');
+  const bus = new BroadcastChannel('eldaheeh');
   bus.onmessage = m => void handle(m.data, false);
-  void navigator.locks.request('hamish-events', () => new Promise<never>(() => {
+  void navigator.locks.request('eldaheeh-events', () => new Promise<never>(() => {
     const es = new EventSource('/api/events');
     let lost = false;
     es.onopen = () => { if (lost) { lost = false; void refresh(); } };

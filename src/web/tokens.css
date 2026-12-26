@@ -1,4 +1,4 @@
-/* نظام تصميم هامش: كل قيمة في style.css لازم تجي من هنا. الشرح في docs/DESIGN.md */
+/* نظام تصميم الدحيح: كل قيمة في style.css لازم تجي من هنا. الشرح في docs/DESIGN.md */
 :root {
   --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
   --t-sm: .875rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.75rem; --t-2xl: 2.5rem; --t-3xl: clamp(2.5rem, 4.4vw, 4rem);

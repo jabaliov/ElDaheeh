@@ -120,7 +120,7 @@ export function SettingsView() {
   const file = useRef<HTMLInputElement>(null);
   if (!status || !settings) return null;
   const run = async (name: string, fn: () => Promise<unknown>) => { setBusy(name); await attempt(fn()); setBusy(''); void refreshStatus(); };
-  const mcp = JSON.stringify({ mcpServers: { hamish: status.mcp } }, null, 2);
+  const mcp = JSON.stringify({ mcpServers: { eldaheeh: status.mcp } }, null, 2);
   const missing = full(episodes).filter(e => !e.hasTranscript).length;
   return (
     <div className="settings">
@@ -163,8 +163,8 @@ export function SettingsView() {
       <div className="set"><span className="set-text"><b>المفضلة والملاحظات والتصنيفات</b><small>ملف واحد تقدر تنقله لجهاز ثاني.</small></span>
         <span className="acts"><a className="btn" href="/api/export">احفظ نسخة</a><button className="btn" onClick={() => file.current?.click()}>استورد نسخة</button></span>
         <input ref={file} type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await attempt((async () => { let d; try { d = JSON.parse(await f.text()); } catch { throw new Error('الملف تالف أو ليس نسخة احتياطية.'); } await api('POST', 'import', d); await refresh(); toast('استوردنا النسخة.'); })()); }} /></div>
-      <div className="set"><span className="set-text"><b>أوقف هامش</b><small>يوقف الخدمة في الخلفية، ومعها التنبيهات وMCP. يرجع يشتغل لما تفتح التطبيق.</small></span><button className="btn" onClick={() => attempt(api('POST', 'quit')).then(() => toast('توقف هامش. تقدر تقفل النافذة.'))}>أوقف</button></div>
-      <p className="hint">هامش {status.version}. مشروع معجبين مستقل، لا يتبع أحمد الغندور ولا يوتيوب ولا القنوات الناشرة.</p>
+      <div className="set"><span className="set-text"><b>أوقف التطبيق</b><small>يوقف الخدمة في الخلفية، ومعها التنبيهات وMCP. يرجع يشتغل لما تفتح التطبيق.</small></span><button className="btn" onClick={() => attempt(api('POST', 'quit')).then(() => toast('توقف التطبيق. تقدر تقفل النافذة.'))}>أوقف</button></div>
+      <p className="hint">تطبيق الدحيح {status.version}. مشروع معجبين غير رسمي، لا يتبع أحمد الغندور ولا برنامج الدحيح ولا يوتيوب ولا القنوات الناشرة.</p>
     </div>
   );
 }

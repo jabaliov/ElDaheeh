@@ -3,14 +3,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { guessCategory, normalizeArabic, type CategoryId } from '../shared/categories.ts';
+import { OLD } from './migrate.ts';
 import type { Episode, Hit, Journey, Note, Segment, Settings, SourceId, Kind } from '../shared/types.ts';
 
 export function dataDir(): string {
   const home = os.homedir();
-  const dir = process.env.HAMISH_DATA
-    ?? (process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Hamish')
-      : process.platform === 'win32' ? path.join(process.env.APPDATA ?? home, 'Hamish')
-      : path.join(process.env.XDG_DATA_HOME ?? path.join(home, '.local', 'share'), 'hamish'));
+  const dir = process.env.ELDAHEEH_DATA
+    ?? (process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'ElDaheeh')
+      : process.platform === 'win32' ? path.join(process.env.APPDATA ?? home, 'ElDaheeh')
+      : path.join(process.env.XDG_DATA_HOME ?? path.join(home, '.local', 'share'), 'eldaheeh'));
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -190,7 +191,7 @@ export class Store {
 
   export() {
     return {
-      app: 'hamish', version: 1, exported: new Date().toISOString(),
+      app: 'eldaheeh', version: 1, exported: new Date().toISOString(),
       state: this.db.prepare('SELECT * FROM state').all(),
       tags: this.db.prepare('SELECT * FROM tags').all(),
       notes: this.db.prepare('SELECT id, at, text, created FROM notes').all(),
@@ -198,7 +199,7 @@ export class Store {
     };
   }
   import(d: any) {
-    if (d?.app !== 'hamish' || !Array.isArray(d.state)) throw new Error('الملف ليس نسخة احتياطية من هامش.');
+    if (!['eldaheeh', OLD].includes(d?.app) || !Array.isArray(d.state)) throw new Error('الملف ليس نسخة احتياطية من تطبيق الدحيح.');
     this.tx(() => {
       this.mergeState(d.state);
       const tag = this.db.prepare('INSERT OR IGNORE INTO tags VALUES(?,?)');

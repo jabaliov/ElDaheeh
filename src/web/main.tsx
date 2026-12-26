@@ -70,7 +70,7 @@ function App() {
   return (
     <>
       <nav className="side" aria-label="القائمة">
-        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="40" height="40" /><b>هامش</b></a>
+        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="40" height="40" /><b>الدحيح<small>مكتبة غير رسمية</small></b></a>
         {NAV.map(([p, i, n]) => <a key={p} href={`#/${p}`} data-nav aria-current={page === p || (p === 'tracks' && page === 'track') ? 'page' : undefined}><Icon n={i} /><span>{n}</span></a>)}
       </nav>
       <main>

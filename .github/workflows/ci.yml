@@ -29,7 +29,7 @@ jobs:
         working-directory: android-tv
         run: |
           bash make-keystore.sh "$RUNNER_TEMP/key" >/dev/null
-          export HAMISH_KEYSTORE="$RUNNER_TEMP/key/hamish.p12" HAMISH_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/key/HAMISH_KEYSTORE_PASSWORD.txt")"
+          export ELDAHEEH_KEYSTORE="$RUNNER_TEMP/key/eldaheeh.p12" ELDAHEEH_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/key/ELDAHEEH_KEYSTORE_PASSWORD.txt")"
           ./gradlew --no-daemon assembleRelease
           bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat "$RUNNER_TEMP/key/fingerprint.txt")"
       - name: Enable KVM

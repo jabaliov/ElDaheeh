@@ -1,4 +1,4 @@
-package io.github.jabaliov.hamish.tv
+package io.github.jabaliov.eldaheeh.tv
 
 import android.app.Application
 import android.content.Context
@@ -43,7 +43,7 @@ private val FEEDS = listOf(
 private const val DAHEEH = "الدح\u0651?يح"
 
 class LibraryModel(app: Application) : AndroidViewModel(app) {
-    private val prefs = app.getSharedPreferences("hamish", Context.MODE_PRIVATE)
+    private val prefs = app.getSharedPreferences("eldaheeh", Context.MODE_PRIVATE)
     var episodes by mutableStateOf<List<Episode>>(emptyList()); private set
     val tracks: List<Track> = JSONArray(app.assets.open("tracks.json").bufferedReader().use { it.readText() }).let { a ->
         (0 until a.length()).map { a.getJSONObject(it) }.map { t -> Track(t.getString("id"), t.getString("name"), t.getString("hook"), t.getJSONArray("episodes").let { l -> (0 until l.length()).map(l::getString) }) }
@@ -116,7 +116,7 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
                 c.outputStream.use { it.write(JSONObject().put("state", state()).toString().toByteArray()) }
                 when (c.responseCode) {
                     200 -> JSONObject(c.inputStream.bufferedReader().readText()).getJSONArray("state")
-                    401 -> error("رمز الربط غير صحيح. راجعه في إعدادات هامش على الكمبيوتر.")
+                    401 -> error("رمز الربط غير صحيح. راجعه في إعدادات التطبيق على الكمبيوتر.")
                     429 -> error("محاولات كثيرة. انتظر دقيقة وجرّب مرة ثانية.")
                     else -> error("الكمبيوتر رد بخطأ ${c.responseCode}.")
                 }
@@ -126,7 +126,7 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
             linked = true
             if (!quiet) message = "تمت المزامنة مع الكمبيوتر"
         } catch (e: IllegalStateException) { linked = false; message = e.message ?: "" }
-        catch (e: Exception) { if (!quiet) message = "ما وصلنا للكمبيوتر. تأكد أن هامش شغال عليه وأنكم على نفس الشبكة." }
+        catch (e: Exception) { if (!quiet) message = "ما وصلنا للكمبيوتر. تأكد أن تطبيق الدحيح شغال عليه وأنكم على نفس الشبكة." }
     }
 
     private fun feed(source: String, playlist: String, only: Boolean): List<Episode> {

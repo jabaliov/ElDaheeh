@@ -47,7 +47,7 @@ export function Home() {
         <HaveTime list={all} interests={settings.interests} />
       </div>
       {!settings.autostart && settings.notifications && (journey?.watched ?? 0) > 0 && !settings.dismissed.includes('autostart') && status && (
-        <aside className="tip"><p><b>تبغى تعرف أول ما تنزل حلقة؟</b> خل هامش يشتغل مع بداية الجهاز، وينبهك والنافذة مقفلة.</p>
+        <aside className="tip"><p><b>تبغى تعرف أول ما تنزل حلقة؟</b> خل التطبيق يشتغل مع بداية الجهاز، وينبهك والنافذة مقفلة.</p>
           <span className="acts"><button className="btn" onClick={() => attempt(saveSettings({ autostart: true })).then(() => toast('بننبهك بكل حلقة جديدة.'))}>نبّهني</button>
             <button className="btn quiet" onClick={() => saveSettings({ dismissed: [...settings.dismissed, 'autostart'] })}>لا شكراً</button></span></aside>
       )}

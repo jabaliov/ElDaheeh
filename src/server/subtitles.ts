@@ -52,7 +52,7 @@ export class SubtitleTool {
   }
 
   async download(id: string, lang: string, auto: boolean): Promise<Segment[]> {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hamish-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'eldaheeh-'));
     try {
       await this.run(['--skip-download', '--ignore-no-formats-error', auto ? '--write-auto-subs' : '--write-subs',
         '--sub-langs', lang, '--sub-format', 'json3', '-o', path.join(tmp, 'sub'), watchUrl(id)]);

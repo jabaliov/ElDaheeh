@@ -1,8 +1,8 @@
 export async function api<T>(method: string, path: string, data?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(`/api/${path}`, { method, headers: { 'x-hamish': '1', ...(data ? { 'content-type': 'application/json' } : {}) }, body: data ? JSON.stringify(data) : undefined });
-  } catch { throw new Error('خدمة هامش متوقفة. أعد فتح التطبيق.'); }
+    r = await fetch(`/api/${path}`, { method, headers: { 'x-eldaheeh': '1', ...(data ? { 'content-type': 'application/json' } : {}) }, body: data ? JSON.stringify(data) : undefined });
+  } catch { throw new Error('خدمة التطبيق متوقفة. أعد فتح التطبيق.'); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error ?? 'حدث خطأ غير متوقع.');
   return j;

@@ -7,14 +7,14 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hamish-test-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eldaheeh-test-'));
 const PORT = '4891', B = `http://localhost:${PORT}/api/`;
-const env = { ...process.env, HAMISH_DATA: dir, HAMISH_PORT: PORT, HAMISH_QUIET: '1', HAMISH_OFFLINE: '1' };
-const headers = { 'x-hamish': '1' };
+const env = { ...process.env, ELDAHEEH_DATA: dir, ELDAHEEH_PORT: PORT, ELDAHEEH_QUIET: '1', ELDAHEEH_OFFLINE: '1' };
+const headers = { 'x-eldaheeh': '1' };
 
 test('MCP يشغّل الخدمة ويبحث ويكتب', async t => {
   const c = new Client({ name: 'test', version: '1' });
-  await c.connect(new StdioClientTransport({ command: process.execPath, args: ['dist/hamish.mjs', 'mcp'], env, stderr: 'ignore' }));
+  await c.connect(new StdioClientTransport({ command: process.execPath, args: ['dist/eldaheeh.mjs', 'mcp'], env, stderr: 'ignore' }));
   t.after(async () => { await c.close(); await fetch(B + 'quit', { method: 'POST', headers }); });
   const call = async (name, args) => { const r = await c.callTool({ name, arguments: args }); assert.ok(!r.isError, r.content[0].text); return r.content[0].text; };
 
@@ -34,9 +34,9 @@ test('MCP يشغّل الخدمة ويبحث ويكتب', async t => {
   assert.ok((await c.callTool({ name: 'open_episode', arguments: { episode_id: 'zzzzzzzzzzz' } })).isError);
 });
 test('الربط مع التلفزيون يحتاج الرمز', async () => {
-  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'hamish-test-'));
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'eldaheeh-test-'));
   const { spawn } = await import('node:child_process');
-  const p = spawn(process.execPath, ['dist/hamish.mjs', '--background'], { env: { ...env, HAMISH_DATA: dir2, HAMISH_PORT: '4893' }, stdio: 'ignore' });
+  const p = spawn(process.execPath, ['dist/eldaheeh.mjs', '--background'], { env: { ...env, ELDAHEEH_DATA: dir2, ELDAHEEH_PORT: '4893' }, stdio: 'ignore' });
   const b = 'http://localhost:4893/api/', tv = 'http://localhost:4894/tv/library';
   try {
     for (let i = 0; i < 50 && !(await fetch(b + 'ping').then(() => 1, () => 0)); i++) await new Promise(r => setTimeout(r, 100));

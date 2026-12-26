@@ -9,7 +9,7 @@ const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const NODE = 'v24.24.0';
 const osName = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[platform];
 const chip = platform === 'darwin' ? { arm64: 'AppleSilicon', x64: 'Intel' }[arch] : arch;
-const name = `Hamish-${version}-${osName}-${chip}`;
+const name = `ElDaheeh-${version}-${osName}-${chip}`;
 const out = path.resolve('release', name);
 const run = (c, a, o) => execFileSync(c, a, { stdio: 'inherit', ...o });
 
@@ -57,33 +57,33 @@ const zip = `${name}.zip`;
 fs.rmSync(path.join('release', zip), { force: true });
 
 if (platform === 'darwin') {
-  const c = path.join(out, 'Hamish.app', 'Contents');
+  const c = path.join(out, 'ElDaheeh.app', 'Contents');
   payload(path.join(c, 'Resources'));
   fs.writeFileSync(path.join(c, 'Resources', 'icon.icns'), icns());
   fs.mkdirSync(path.join(c, 'MacOS'));
-  fs.writeFileSync(path.join(c, 'MacOS', 'Hamish'), `#!/bin/bash
+  fs.writeFileSync(path.join(c, 'MacOS', 'ElDaheeh'), `#!/bin/bash
 r="$(cd "$(dirname "$0")/../Resources" && pwd)"
-nohup "$r/node" "$r/app/hamish.mjs" >/dev/null 2>&1 &
+nohup "$r/node" "$r/app/eldaheeh.mjs" >/dev/null 2>&1 &
 `, { mode: 0o755 });
-  const plist = { CFBundleExecutable: 'Hamish', CFBundleIdentifier: 'io.github.jabaliov.hamish', CFBundleName: 'Hamish', CFBundleDisplayName: 'هامش', CFBundlePackageType: 'APPL', CFBundleIconFile: 'icon', CFBundleShortVersionString: version, CFBundleVersion: version, LSMinimumSystemVersion: '13.5', LSApplicationCategoryType: 'public.app-category.education' };
+  const plist = { CFBundleExecutable: 'ElDaheeh', CFBundleIdentifier: 'io.github.jabaliov.eldaheeh', CFBundleName: 'ElDaheeh', CFBundleDisplayName: 'الدحيح', CFBundlePackageType: 'APPL', CFBundleIconFile: 'icon', CFBundleShortVersionString: version, CFBundleVersion: version, LSMinimumSystemVersion: '13.5', LSApplicationCategoryType: 'public.app-category.education' };
   fs.writeFileSync(path.join(c, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>${Object.entries(plist).map(([k, v]) => `<key>${k}</key><string>${v}</string>`).join('')}<key>LSUIElement</key><true/></dict></plist>
 `);
   if (process.platform === 'darwin') {
-    run('codesign', ['--force', '--sign', '-', path.join(out, 'Hamish.app')]);
-    run('ditto', ['-c', '-k', '--keepParent', 'Hamish.app', path.resolve('release', zip)], { cwd: out });
-  } else run('zip', ['-qry', path.resolve('release', zip), 'Hamish.app'], { cwd: out });
+    run('codesign', ['--force', '--sign', '-', path.join(out, 'ElDaheeh.app')]);
+    run('ditto', ['-c', '-k', '--keepParent', 'ElDaheeh.app', path.resolve('release', zip)], { cwd: out });
+  } else run('zip', ['-qry', path.resolve('release', zip), 'ElDaheeh.app'], { cwd: out });
 } else if (platform === 'win32') {
   payload(out);
-  fs.writeFileSync(path.join(out, 'hamish.ico'), ico());
+  fs.writeFileSync(path.join(out, 'eldaheeh.ico'), ico());
   // UTF-16 عشان المسارات العربية تشتغل
-  fs.writeFileSync(path.join(out, 'Hamish.vbs'), '\ufeff' + `d = CreateObject("Scripting.FileSystemObject").GetParentFolderName(WScript.ScriptFullName)\r\nCreateObject("WScript.Shell").Run """" & d & "\\node.exe"" """ & d & "\\app\\hamish.mjs""", 0, False\r\n`, 'utf16le');
+  fs.writeFileSync(path.join(out, 'ElDaheeh.vbs'), '\ufeff' + `d = CreateObject("Scripting.FileSystemObject").GetParentFolderName(WScript.ScriptFullName)\r\nCreateObject("WScript.Shell").Run """" & d & "\\node.exe"" """ & d & "\\app\\eldaheeh.mjs""", 0, False\r\n`, 'utf16le');
   run('zip', ['-qr', path.resolve('release', zip), name], { cwd: 'release' });
 } else {
   payload(out);
-  fs.copyFileSync('assets/icon-512.png', path.join(out, 'hamish.png'));
-  fs.writeFileSync(path.join(out, 'hamish'), `#!/bin/sh\nd="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"\nnohup "$d/node" "$d/app/hamish.mjs" "$@" >/dev/null 2>&1 &\n`, { mode: 0o755 });
+  fs.copyFileSync('assets/icon-512.png', path.join(out, 'eldaheeh.png'));
+  fs.writeFileSync(path.join(out, 'eldaheeh'), `#!/bin/sh\nd="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"\nnohup "$d/node" "$d/app/eldaheeh.mjs" "$@" >/dev/null 2>&1 &\n`, { mode: 0o755 });
   run('tar', ['czf', `${name}.tar.gz`, name], { cwd: 'release' });
 }
 console.log('جاهز:', name);

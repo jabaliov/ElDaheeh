@@ -8,7 +8,7 @@ export const FEEDS: { source: SourceId; playlist: string; only?: RegExp }[] = [
   { source: 'da7ee7', playlist: 'UUqW7G8SmyeEeQYzLOk5tdSg' },
 ];
 
-const REMOTE_CATALOG = 'https://raw.githubusercontent.com/jabaliov/hamish/main/data/catalog.json';
+const REMOTE_CATALOG = 'https://raw.githubusercontent.com/jabaliov/ElDaheeh/main/data/catalog.json';
 
 const unescape = (s: string) => s.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, e) =>
   ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'" })[e as string]!);

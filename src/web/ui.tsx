@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Button, ListBox, ListBoxItem, Popover, Select, SelectValue, Switch } from 'react-aria-components';
 import { Icon } from './icons.tsx';
 
-/** قائمة اختيار بشكل هامش وسلوك React Aria. المفتاح الفاضي يعني «الكل». */
+/** قائمة اختيار بشكل التطبيق وسلوك React Aria. المفتاح الفاضي يعني «الكل». */
 export function Picker({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
     <Select aria-label={label} selectedKey={`k:${value}`} onSelectionChange={k => onChange(String(k).slice(2))} className="picker">

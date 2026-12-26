@@ -3,5 +3,5 @@ description: شي ما اشتغل زي المتوقع
 labels: [bug]
 body:
   - { type: textarea, id: what, attributes: { label: وش صار؟, description: "وش سويت، ووش توقعت، ووش طلع لك" }, validations: { required: true } }
-  - { type: input, id: version, attributes: { label: إصدار هامش, description: تلقاه آخر صفحة الإعدادات }, validations: { required: true } }
+  - { type: input, id: version, attributes: { label: إصدار التطبيق, description: تلقاه آخر صفحة الإعدادات }, validations: { required: true } }
   - { type: dropdown, id: os, attributes: { label: الجهاز, options: [macOS, Windows, Linux, Android TV] }, validations: { required: true } }

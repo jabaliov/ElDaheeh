@@ -11,13 +11,13 @@ export function Welcome() {
   return (
     <div className="welcome">
       <div className="welcome-sheet">
-        <a className="brand" href="#/"><img src="/icon.svg" alt="" /><b>هامش</b></a>
+        <a className="brand" href="#/"><img src="/icon.svg" alt="" /><b>الدحيح<small>مكتبة غير رسمية</small></b></a>
         <h1>وش يشدّك أكثر؟</h1>
         <p className="hint">نرتّب لك الرئيسية عليها. تقدر تغيّرها بعدين من الإعدادات.</p>
         <div className="likes">{CATEGORIES.filter(c => c.id !== 'misc').map(c => <button key={c.id} className={likes.includes(c.id) ? 'chip on' : 'chip'} aria-pressed={likes.includes(c.id)} onClick={() => flip(c.id)}>{c.name}</button>)}</div>
         <h2>كم حلقة تناسبك في الأسبوع؟</h2>
         <GoalPicker value={goal} onChange={setGoal} />
-        <p className="note-line"><b>عندك YouTube Premium؟</b> هامش يستخدم حسابك في هذا المتصفح. <a href="https://www.youtube.com/" target="_blank" rel="noreferrer">افتح يوتيوب وتأكد أنك داخل</a></p>
+        <p className="note-line"><b>عندك YouTube Premium؟</b> التطبيق يستخدم حسابك في هذا المتصفح. <a href="https://www.youtube.com/" target="_blank" rel="noreferrer">افتح يوتيوب وتأكد أنك داخل</a></p>
         <div className="acts"><button className="btn main big" onClick={() => saveSettings({ interests: likes, weeklyGoal: goal, onboarded: true })}>افتح دفتري<Icon n="next" /></button>
           <button className="btn quiet" onClick={() => saveSettings({ weeklyGoal: 0, onboarded: true })}>تخطَّ وادخل</button></div>
       </div>

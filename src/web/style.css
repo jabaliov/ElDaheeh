@@ -21,7 +21,7 @@ mark { background: var(--hl); color: var(--on-hl); }
 .has-video { --rail: var(--rail-video); }
 .side { position: sticky; top: 0; height: 100vh; padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s1); border-inline-end: var(--rule-w) double var(--red); overflow-y: auto; scrollbar-width: none; }
 .brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; font: var(--w-display) var(--t-xl)/1 var(--display); margin: 0 var(--s2) var(--s5); }
-.brand img { width: var(--s7); height: var(--s7); }
+.brand small { display: block; font: var(--w-regular) var(--t-sm)/1.5 var(--body); color: var(--soft); margin-top: var(--s1); } .brand img { width: var(--s7); height: var(--s7); }
 .side a:not(.brand) { display: flex; align-items: center; gap: var(--s3); min-height: var(--control); padding: 0 var(--s3); text-decoration: none; color: var(--soft); border-radius: var(--r-md); }
 .side a:not(.brand):hover { background: var(--press); color: var(--ink); }
 .side a[aria-current] { color: var(--ink); font-weight: var(--w-strong); background: var(--press); }

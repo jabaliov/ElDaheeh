@@ -10,7 +10,7 @@ import { parseCaptions, SubtitleTool, toFormat, langName } from './subtitles.ts'
 import { lanAddress, notify, openWindow, setAutostart } from './system.ts';
 
 declare const __VERSION__: string;
-export const PORT = Number(process.env.HAMISH_PORT ?? 4747);
+export const PORT = Number(process.env.ELDAHEEH_PORT ?? 4747);
 export const TV_PORT = PORT + 1;
 export const ORIGIN = `http://localhost:${PORT}`;
 export const VERSION: string = typeof __VERSION__ === 'string' ? __VERSION__ : 'dev';
@@ -21,7 +21,7 @@ const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js
 const CSP = "default-src 'self'; script-src 'self' https://www.youtube.com; frame-src https://www.youtube.com; img-src 'self' https://i.ytimg.com data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 export function createApp(opts: { dir: string; webRoot: string; catalogFile: string; node: string; script: string }) {
-  const store = new Store(path.join(opts.dir, 'hamish.db'));
+  const store = new Store(path.join(opts.dir, 'eldaheeh.db'));
   const tool = new SubtitleTool(opts.dir);
   const clients = new Set<http.ServerResponse>();
   let installing = false;
@@ -52,7 +52,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
     const added = (await sync(store)).filter(e => e.kind === 'episode');
     if (added.length && store.settings().notifications) {
       if (added.length <= 3) for (const e of added) notify('حلقة جديدة من الدحيح', e.title);
-      else notify('حلقات جديدة من الدحيح', `نزلت ${added.length} حلقات من آخر مرة فتحت فيها هامش.`);
+      else notify('حلقات جديدة من الدحيح', `نزلت ${added.length} حلقات من آخر مرة فتحت فيها التطبيق.`);
     }
     emit('synced', { added: added.length });
     return added.length;
@@ -138,7 +138,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
     const known = (id: string) => store.episode(id) ?? (() => { throw new HttpError(404, 'الحلقة غير موجودة في المكتبة.'); })();
     const route = `${m} ${p[0]}${p.length > 2 ? '/:id/' + p[2] : p.length > 1 ? '/:id' : ''}`;
     switch (route) {
-      case 'GET ping': return json(res, 200, { app: 'hamish', version: VERSION });
+      case 'GET ping': return json(res, 200, { app: 'eldaheeh', version: VERSION });
       case 'GET events':
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
         res.write(': ok\n\n'); clients.add(res);
@@ -228,7 +228,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
         return json(res, 200, next);
       }
       case 'GET export':
-        res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': `attachment; filename="hamish-backup.json"` });
+        res.writeHead(200, { 'content-type': 'application/json', 'content-disposition': `attachment; filename="eldaheeh-backup.json"` });
         return void res.end(JSON.stringify(store.export(), null, 1));
       case 'POST import': store.import(await body(req)); emit('synced', { added: 0 }); return json(res, 200, {});
       case 'POST open': {
@@ -248,7 +248,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
     const url = new URL(req.url ?? '/', ORIGIN);
     try {
       if (url.pathname.startsWith('/api/')) {
-        if (req.method !== 'GET' && req.headers['x-hamish'] !== '1') throw new HttpError(403, 'مرفوض');
+        if (req.method !== 'GET' && req.headers['x-eldaheeh'] !== '1') throw new HttpError(403, 'مرفوض');
         return await api(req, res, url);
       }
       const rel = path.normalize(decodeURIComponent(url.pathname)).replace(/^[/\\]+/, '') || 'index.html';
@@ -271,7 +271,7 @@ export function createApp(opts: { dir: string; webRoot: string; catalogFile: str
     async listen() {
       await new Promise<void>((ok, no) => server.once('error', no).listen(PORT, '127.0.0.1', ok));
       if (store.settings().tvSharing) applyTv(true);
-      if (!process.env.HAMISH_OFFLINE) {
+      if (!process.env.ELDAHEEH_OFFLINE) {
         void runSync();
         setInterval(() => void runSync(), 30 * 60e3).unref();
       }

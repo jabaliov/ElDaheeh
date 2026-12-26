@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { Store, ftsQuery, paragraphs } from '../src/server/db.ts';
 import { cleanTitle, parseFeed, readCatalog } from '../src/server/feeds.ts';
 import { fromJson3, parseCaptions, toFormat } from '../src/server/subtitles.ts';
@@ -88,4 +90,16 @@ test('الإعدادات ترفض القيم الغلط', () => {
   const s = new Store(':memory:');
   const x = s.saveSettings({ weeklyGoal: 900, interests: 'history', theme: 5, encourage: false });
   assert.deepEqual([x.weeklyGoal, x.interests, x.theme, x.encourage], [21, [], 'auto', false]);
+});
+test('الترقية من الاسم القديم تنقل البيانات بدون ما تكتب فوق الجديدة', async () => {
+  const { moveOldData } = await import('../src/server/migrate.ts');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eldaheeh-move-')), old = `${root}/Hamish`, now = `${root}/ElDaheeh`;
+  fs.mkdirSync(`${old}/bin`, { recursive: true }); fs.mkdirSync(now);
+  const a = new Store(`${old}/hamish.db`); a.addNote('aaaaaaaaaaa', 'ملاحظة قديمة', 5); a.db.close();
+  assert.equal(moveOldData(now), true);
+  const b = new Store(`${now}/eldaheeh.db`);
+  assert.equal(b.notes()[0].text, 'ملاحظة قديمة'); b.db.close();
+  assert.deepEqual([fs.existsSync(old), fs.existsSync(`${now}/bin`), moveOldData(now)], [false, true, false]);
+  const c = new Store(':memory:'); c.import({ app: 'hamish', state: [], notes: [{ id: 'x', text: 'ن', created: 1 }] });
+  assert.equal(c.notes().length, 1);
 });

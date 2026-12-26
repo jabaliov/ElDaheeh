@@ -1,4 +1,4 @@
-package io.github.jabaliov.hamish.tv
+package io.github.jabaliov.eldaheeh.tv
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -88,7 +88,10 @@ private fun App(model: LibraryModel = viewModel()) {
         Column(Modifier.width(190.dp).fillMaxHeight().padding(start = 40.dp, top = 32.dp, end = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.foundation.Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(38.dp))
-                Text("هامش", fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Column {
+                    Text("الدحيح", fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                    Text("مكتبة غير رسمية", color = Soft, fontSize = 11.sp, lineHeight = 15.sp)
+                }
             }
             Page.entries.forEach { p ->
                 Surface(
@@ -317,7 +320,7 @@ private fun LinkPage(model: LibraryModel) = Column(Modifier.padding(start = 28.d
     var host by remember { mutableStateOf(model.host) }
     var code by remember { mutableStateOf(model.code) }
     Text("ربط الكمبيوتر", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-    Text("افتح هامش على الكمبيوتر، ومن الإعدادات شغّل «الربط مع تطبيق Android TV»، واكتب العنوان والرمز هنا.", color = Soft, fontSize = 16.sp, lineHeight = 25.sp)
+    Text("افتح تطبيق الدحيح على الكمبيوتر، ومن الإعدادات شغّل «الربط مع تطبيق Android TV»، واكتب العنوان والرمز هنا.", color = Soft, fontSize = 16.sp, lineHeight = 25.sp)
     Field(host, { host = it }, "العنوان، مثل 192.168.1.20:4748", Modifier.fillMaxWidth(), KeyboardType.Uri)
     Field(code, { code = it }, "رمز الربط", Modifier.fillMaxWidth(), KeyboardType.Number)
     Action(if (model.linked) "زامن الآن" else "اربط") { if (host.isNotBlank() && code.isNotBlank()) model.link(host, code) else model.message = "اكتب العنوان والرمز أولاً." }
