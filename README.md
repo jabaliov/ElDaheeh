@@ -6,9 +6,41 @@
 
 تطبيق غير رسمي ومفتوح المصدر، من معجب لمعجبين. يجمع حلقات برنامج الدحيح المنشورة على يوتيوب من ثلاث قنوات، ويخليك تكتب ملاحظاتك عند أي دقيقة.
 
-[**حمّل آخر إصدار**](https://github.com/jabaliov/ElDaheeh/releases/latest) · [English](#english)
+[**للتلفزيون: رقم Downloader ‏6196700**](#tv) · [**للكمبيوتر**](https://github.com/jabaliov/ElDaheeh/releases/latest) · [English](#english)
 
 > مشروع معجبين مستقل. لا يتبع برنامج الدحيح ولا أحمد الغندور ولا يوتيوب ولا القنوات الناشرة. الفيديوهات تشتغل من مشغّل يوتيوب الرسمي، والتطبيق ما ينسخها ولا يحمّلها ولا يخفي إعلاناتها.
+
+<a id="tv"></a>
+
+## ثبّته على التلفزيون في دقيقتين
+
+> ### رقم Downloader: `6196700`
+
+1. من متجر التلفزيون ثبّت تطبيق **Downloader by AFTVnews**.
+2. من إعدادات التلفزيون اسمح له بتثبيت التطبيقات: **Install unknown apps** أو **Unknown sources**، ثم فعّل Downloader.
+3. افتح Downloader، واكتب `6196700` واضغط **Go**.
+4. انتظر صفحة التحويل القصيرة، وبعد التحميل اضغط **Install** ثم **Open**.
+
+لازم يكون تطبيق يوتيوب موجود على التلفزيون، لأن الحلقات تفتح فيه. ويشتغل على Android TV وGoogle TV من إصدار أندرويد 6 وأحدث. جرّبناه على محاكي، فإذا واجهتك مشكلة على تلفزيونك [قل لنا](https://github.com/jabaliov/ElDaheeh/issues).
+
+**بدون Downloader:** حمّل ملف `AndroidTV.apk` من [صفحة الإصدارات](https://github.com/jabaliov/ElDaheeh/releases/latest)، وانقله بفلاش أو أي تطبيق نقل ملفات، وافتحه على التلفزيون.
+
+**التحديث:** ثبّت النسخة الجديدة فوق القديمة مباشرة. إذا عندك 1.0.0، احذفها بعد ما تثبّت الجديدة، لأنها تبقى كتطبيق منفصل.
+
+![الدحيح على التلفزيون](docs/images/tv-home.png)
+
+## ثبّته على الكمبيوتر
+
+حمّل ملف جهازك من [صفحة الإصدارات](https://github.com/jabaliov/ElDaheeh/releases/latest). تحتاج فقط متصفح كروم أو إيدج أو برايف.
+
+| الجهاز | الملف | التشغيل |
+|---|---|---|
+| ماك (M1 وأحدث) | `macOS-AppleSilicon.zip` | انقل ElDaheeh إلى مجلد التطبيقات وافتحه |
+| ماك (Intel) | `macOS-Intel.zip` | نفس الشي |
+| ويندوز | `Windows-x64.zip` | فك الضغط وافتح `ElDaheeh.vbs` |
+| لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./eldaheeh` |
+
+**أول مرة على ماك:** التطبيق غير موثّق من أبل، فيمنعه النظام. افتح إعدادات النظام، ثم الخصوصية والأمان، واضغط «فتح على أي حال».
 
 ## وش يسوي
 
@@ -30,23 +62,7 @@
 ![البحث في كلام الحلقات](docs/images/speech.png)
 ![المشغّل المصغّر](docs/images/mini.png)
 
-## التثبيت
-
-حمّل ملف جهازك من [صفحة الإصدارات](https://github.com/jabaliov/ElDaheeh/releases/latest). ما تحتاج تثبّت شي ثاني غير متصفح كروم أو إيدج أو برايف.
-
-| الجهاز | الملف | التشغيل |
-|---|---|---|
-| ماك (M1 وأحدث) | `macOS-AppleSilicon.zip` | انقل ElDaheeh إلى مجلد التطبيقات وافتحه |
-| ماك (Intel) | `macOS-Intel.zip` | نفس الشي |
-| ويندوز | `Windows-x64.zip` | فك الضغط وافتح `ElDaheeh.vbs` |
-| لينكس | `Linux-x64.tar.gz` أو `Linux-arm64` | فك الضغط وشغّل `./eldaheeh` |
-| Android TV | `AndroidTV.apk` | في تطبيق Downloader اكتب الرقم `6196700` (نسخة 1.2.0)، أو ثبّته من أي تطبيق يفتح ملفات APK |
-
-**أول مرة على ماك:** التطبيق غير موثّق من أبل، فيمنعه النظام. افتح إعدادات النظام، ثم الخصوصية والأمان، واضغط «فتح على أي حال».
-
-**تحديث نسخة التلفزيون:** من 1.2.0 وبعدها ثبّت الجديدة فوق القديمة مباشرة. إذا عندك 1.0.0، احذفها بعد ما تثبّت الجديدة، لأنها بالاسم القديم وتبقى كتطبيق منفصل. اربط الاثنتين بالكمبيوتر عشان تنتقل مفضلتك.
-
-### بدون إعلانات مع YouTube Premium
+## بدون إعلانات مع YouTube Premium
 
 التطبيق يفتح كنافذة في متصفحك، فيستخدم تسجيل دخولك في يوتيوب. إذا كان حسابك مشترك في Premium، المفروض ما تظهر الإعلانات. إذا ظهرت، تأكد أنك داخل بنفس الحساب في المتصفح وأن كوكيز يوتيوب غير محظورة. بدون اشتراك تظهر الإعلانات كالعادة، والتطبيق ما يحجبها.
 
@@ -64,7 +80,7 @@
 
 تنزيل الترجمة من يوتيوب يعتمد على [yt-dlp](https://github.com/yt-dlp/yt-dlp)، وهي أداة مستقلة ما تجي مع التطبيق، ويثبّتها لك بعد موافقتك من الإعدادات. راجع شروط استخدام يوتيوب وقوانين بلدك قبل استخدامها. وتقدر تستورد ملف SRT أو VTT بدونها.
 
-## Android TV
+## نسخة التلفزيون
 
 ![نسخة التلفزيون](docs/images/tv-browse.png)
 
@@ -105,6 +121,8 @@ npm test
 
 **ElDaheeh** is an unofficial, fan-made, open-source desktop and Android TV library for the Arabic science and culture show of the same name on YouTube. It gathers 690 full episodes from three channels, checks for new ones every 30 minutes, tracks what you have watched, and lets you pin notes to a timestamp. You can search inside transcripts and connect any MCP-capable assistant to find a topic and open the exact second.
 
-Videos play in YouTube's own embedded player. The app does not download videos or block ads. It opens as an app window in your existing browser, so your YouTube sign-in and Premium membership should apply as usual. Subtitle downloads rely on yt-dlp, a separate tool you choose to install. Check YouTube's terms before using it.
+**Install on Android TV or Google TV:** install *Downloader by AFTVnews* from the TV's app store, allow it to install unknown apps in the TV settings, enter code `6196700`, then choose Install. Episodes open in the official YouTube app. **On a computer:** get the file for your system from the [latest release](https://github.com/jabaliov/ElDaheeh/releases/latest).
+
+On a computer, videos play in YouTube's own embedded player. The app does not download videos or block ads. It opens as an app window in your existing browser, so your YouTube sign-in and Premium membership should apply as usual. Subtitle downloads rely on yt-dlp, a separate tool you choose to install. Check YouTube's terms before using it.
 
 Not affiliated with or endorsed by the show, Ahmed El-Ghandour, YouTube, or the publishing channels. Code is MIT licensed.

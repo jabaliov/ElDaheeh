@@ -49,6 +49,8 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           bash verify-signature.sh app/build/outputs/apk/release/app-release.apk "$(cat signing-fingerprint.txt)"
           cp app/build/outputs/apk/release/app-release.apk "../ElDaheeh-${TAG#v}-AndroidTV.apk"
+          # اسم ثابت، عشان رابط releases/latest ورقم Downloader يفتحون آخر نسخة دايماً
+          cp app/build/outputs/apk/release/app-release.apk ../ElDaheeh-AndroidTV.apk
       - uses: actions/upload-artifact@v4
         with: { name: tv, path: 'ElDaheeh-*.apk', if-no-files-found: ignore }
   publish:
