@@ -4,11 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag: { description: 'إصدار منشور تُرفع له الملفات، مثل v1.1.0. اتركه فاضياً للتجربة بدون رفع', required: false }
+      tv_only: { description: 'ابنِ نسخة التلفزيون فقط وأضفها للإصدار', type: boolean, default: false }
 permissions: { contents: write }
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   desktop:
+    if: ${{ !inputs.tv_only }}
     strategy:
       matrix:
         include:
@@ -50,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: tv, path: 'ElDaheeh-*.apk', if-no-files-found: ignore }
   publish:
-    if: github.event_name == 'release' || inputs.tag != ''
+    if: ${{ !cancelled() && !failure() && (github.event_name == 'release' || inputs.tag != '') }}
     needs: [desktop, tv]
     runs-on: ubuntu-latest
     steps:
@@ -59,6 +61,10 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { path: files, merge-multiple: true }
       - run: |
-          cd files && find . -mindepth 2 -type f -exec mv {} . \; ; sha256sum ElDaheeh-* > SHA256SUMS.txt; ls -la
+          cd files && find . -mindepth 2 -type f -exec mv {} . \; ; ls ElDaheeh-*
+          # نبقي بصمات الملفات اللي ما انبنت في هذا التشغيل
+          gh release download "$TAG" -p SHA256SUMS.txt -O old.txt || touch old.txt
+          sha256sum ElDaheeh-* > new.txt
+          awk 'NR==FNR { seen[$2]=1; print; next } !($2 in seen)' new.txt old.txt | sort -k2 > SHA256SUMS.txt; cat SHA256SUMS.txt
           gh release upload "$TAG" ElDaheeh-* SHA256SUMS.txt --clobber
         env: { GH_TOKEN: '${{ github.token }}' }
